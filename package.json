@@ -1,0 +1,7 @@
+{
+  "name": "sawt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sawt - voice agent that reads, explains and fills official papers"
+}
