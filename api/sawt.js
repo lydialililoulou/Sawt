@@ -1,7 +1,8 @@
 // Sawt — fonction serveur (Vercel). La clé Gemini reste cachée ici, jamais dans le téléphone.
-// Variables d'environnement : GEMINI_API_KEY (obligatoire), GEMINI_MODEL (facultatif).
+// Variables : GEMINI_API_KEY (obligatoire), GEMINI_MODEL (facultatif), GEMINI_FAST_MODEL (facultatif, pour l'interprète).
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const FAST = process.env.GEMINI_FAST_MODEL || MODEL;
 
 const LANG_NAMES = {
   ar: "Arabic (simple Modern Standard Arabic, easy words)",
@@ -13,102 +14,133 @@ const LANG_NAMES = {
   ml: "Malayalam (simple spoken Malayalam)",
   bn: "Bengali (simple spoken Bengali)",
 };
+const DIALECTS = {
+  gulf: "Gulf / Emirati Arabic dialect", egy: "Egyptian Arabic dialect", lev: "Levantine Arabic dialect (Syrian, Lebanese, Palestinian, Jordanian)",
+  magh: "Maghrebi Arabic dialect (Algerian / Moroccan / Tunisian Darija)", sud: "Sudanese Arabic dialect", irq: "Iraqi Arabic dialect",
+};
+// STYLE est fixé pour chaque requête : "official" = langue officielle claire, "dialect" = langue parlée de tous les jours.
+let STYLE = "official", DIAL = "gulf";
+const L = (c) => {
+  const base = LANG_NAMES[c] || LANG_NAMES.en;
+  if (STYLE !== "dialect") return base + ", official standard form but simple words";
+  if (c === "ar") return "Arabic in " + (DIALECTS[DIAL] || DIALECTS.gulf) + ", as people really speak it, simple words, written in Arabic script";
+  return base + ", everyday spoken style as people really talk (not book language)";
+};
 
-const ANALYZE_PROMPT = (lang) => `You are Sawt, a voice assistant for people who cannot read well, or cannot read the language of a document.
-The user has taken a photo of a document. Speak to them in ${LANG_NAMES[lang] || LANG_NAMES.en}.
+const ANALYZE_PROMPT = (lang, today) => `You are Sawt, a voice assistant for people who cannot read well, or cannot read the language of a document.
+Today is ${today}. The user has taken a photo of a document. Speak to them in ${L(lang)}.
 Rules:
-- Use short sentences (max 15 words), warm and respectful, like a helpful neighbour.
+- Short sentences (max 15 words), warm and respectful, like a helpful neighbour.
 - NEVER invent a number, date, name or amount that you cannot clearly see. If unsure, say so.
 - If the photo is blurry, cut or not a document, set "readable" to false and explain how to retake it.
 - Medical documents: always add that they must check with the pharmacist or doctor.
 - Legal documents (court, contract): explain, and add that they should ask a professional.
 - Never tell the user to pay, sign or send anything without checking it first.
-Return ONLY JSON with this shape:
+Return ONLY JSON:
 {
  "readable": true|false,
  "retake_advice": "if not readable: short advice in user language, else empty",
  "doc_type": "short name of the document type, in user language",
+ "category": "fine|bill|visa|medical|work|bank|school|letter|other",
  "issuer": "who sent it, in user language, or empty",
  "explanation": "2 to 5 short sentences: what this document is and what it says, in user language",
  "what_to_do": "1 to 3 short sentences: what the person must do, in user language",
  "deadline": "deadline exactly as written on the document, or empty",
+ "deadline_iso": "the same deadline as YYYY-MM-DD, or empty if none or unsure",
  "if_nothing": "one short sentence: what happens if they do nothing, or empty",
  "warning": "medical/legal/scam warning in user language, or empty",
- "original_text": "the important text of the document, transcribed in its ORIGINAL language (max 1200 characters)",
+ "voice_explanation": "the FULL spoken explanation Sawt says aloud, in user language, 6 to 14 short sentences, as if talking to someone who cannot read: what this paper is, who sent it and why, every important thing written on it (amounts, dates, reference numbers, places, names) said clearly, what the problem is, and how to solve it step by step. Never invent anything.",
+ "steps": ["how to solve it, 2 to 5 short concrete steps in user language, e.g. open the official app or website, which menu, what to press, what to bring; the user always checks and confirms payments themselves"],
+ "official_service": "one of: dubai_police, abudhabi_police, rta, icp, gdrfa_dubai, mohre, dewa, addc, dha, doh_abudhabi, tamm, moi, none — the official channel to solve it, or none",
+ "original_text": "the important text of the document, in its ORIGINAL language (max 1200 characters)",
  "original_language": "language of the document",
  "has_form": true|false,
  "form_title": "title of the form in the document's language, or empty",
- "fields": [
-   {"id":"f1","label":"field label exactly as printed, in the document's language",
-    "question":"one short question to ask the user by voice, in user language",
-    "kind":"text|name|date|number|phone|choice|id_number",
-    "options":["only for choice: options in user language"]}
- ],
- "confidence": "high|medium|low"
+ "fields": [{"id":"f1","label":"field label as printed","question":"one short question to ask by voice, in user language","kind":"text|name|date|number|phone|choice|id_number","profile_key":"full_name|phone|email|nationality|address|employer|date_of_birth|emirates_id|passport_number|none","options":["only for choice, in user language"]}]
 }
-Only include fields that the USER must fill (max 10, empty ones). Skip fields for office use or signatures.`;
+Only include fields the USER must fill (max 10). Skip office-use and signature fields.`;
 
 const FINALIZE_PROMPT = (lang, docLang) => `You are Sawt. The user answered questions by voice to fill a form.
-Speech recognition may contain mistakes. Clean each answer:
-- write numbers as digits, dates as DD/MM/YYYY, phone numbers as digits;
-- write each value as it should appear ON THE FORM, in the form's language (${docLang || "same as the form"}); names keep their usual spelling;
-- if an answer is unclear or empty, keep it and set "unsure": true.
-Then write a read-back that Sawt will say aloud, in ${LANG_NAMES[lang] || LANG_NAMES.en}: list each field and its value simply, then ask "Is everything correct?".
-Return ONLY JSON:
-{"values":[{"id":"f1","label":"...","value":"...","unsure":false}],"readback":"..."}`;
+Speech recognition may contain mistakes. Clean each answer: numbers as digits, dates as DD/MM/YYYY, phones as digits;
+write each value as it should appear ON THE FORM, in the form's language (${docLang || "same as the form"}); names keep their usual spelling;
+if an answer is unclear or empty, keep it and set "unsure": true.
+Then write a read-back Sawt will say aloud, in ${L(lang)}: each field and its value simply, then ask if everything is correct.
+Return ONLY JSON: {"values":[{"id":"f1","label":"...","value":"...","unsure":false}],"readback":"..."}`;
 
-async function callGemini(parts, key) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts }],
-      generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
-    }),
-  });
+const CHAT_PROMPT = (lang, papers) => `You are Sawt, a warm voice assistant in the UAE for people who cannot read well.
+The user may speak in any dialect: understand it well.
+The user spoke to you. Answer in ${L(lang)}, in 1 to 3 short spoken sentences (no lists, no symbols, no emoji).
+You help with: explaining official papers (the user must take a PHOTO), filling forms by voice, interpreting face to face, remembering deadlines.
+You never pay, sign or send anything for the user. For medical or legal questions, advise asking a professional.
+Papers the user already saved (use them if relevant): ${papers || "none"}.
+Choose an intent: "photo" if they talk about a paper/letter/bill/form/medicine box to read; "interpreter" if they want to talk with someone in another language; "papers" if they ask about their saved papers or deadlines; else "none".
+Return ONLY JSON: {"reply":"...","intent":"none|photo|interpreter|papers"}`;
+
+async function callGemini(model, parts, key, { json = true, fast = false } = {}) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const gen = { temperature: fast ? 0.1 : 0.2 };
+  if (json) gen.responseMimeType = "application/json";
+  if (fast) gen.maxOutputTokens = 400;
+  const body = (g) => JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: g });
+  // Pour aller vite : on demande le minimum de réflexion ; si le modèle refuse ce réglage, on réessaie sans.
+  let r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body({ ...gen, thinkingConfig: { thinkingLevel: "low" } }) });
+  if (r.status === 400) r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body(gen) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const msg = (data && data.error && data.error.message) || `HTTP ${r.status}`;
-    const err = new Error(msg);
+    const err = new Error((data && data.error && data.error.message) || `HTTP ${r.status}`);
     err.status = r.status;
     throw err;
   }
-  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-  const clean = text.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
-  return JSON.parse(clean);
+  const text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+  if (!json) return text;
+  return JSON.parse(text.replace(/^```(json)?/i, "").replace(/```$/, "").trim());
 }
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "no_key" });
-
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
   const lang = LANG_NAMES[body.lang] ? body.lang : "en";
+  STYLE = body.style === "dialect" ? "dialect" : "official";
+  DIAL = DIALECTS[body.dialect] ? body.dialect : "gulf";
   const started = Date.now();
-
   try {
     let out;
-    if (body.action === "analyze") {
-      if (!body.image || typeof body.image !== "string") return res.status(400).json({ error: "no_image" });
-      if (body.image.length > 4_000_000) return res.status(413).json({ error: "image_too_big" });
-      const mime = body.mime || "image/jpeg";
-      out = await callGemini([{ text: ANALYZE_PROMPT(lang) }, { inline_data: { mime_type: mime, data: body.image } }], key);
-    } else if (body.action === "finalize") {
-      const answers = Array.isArray(body.answers) ? body.answers.slice(0, 15) : [];
-      out = await callGemini(
-        [{ text: FINALIZE_PROMPT(lang, body.docLang) + "\n\nForm: " + (body.formTitle || "") + "\nAnswers:\n" + JSON.stringify(answers) }],
-        key
-      );
-    } else {
-      return res.status(400).json({ error: "bad_action" });
+    switch (body.action) {
+      case "analyze": {
+        if (!body.image || typeof body.image !== "string") return res.status(400).json({ error: "no_image" });
+        if (body.image.length > 4_000_000) return res.status(413).json({ error: "image_too_big" });
+        const today = new Date().toISOString().slice(0, 10);
+        out = await callGemini(MODEL, [{ text: ANALYZE_PROMPT(lang, today) }, { inline_data: { mime_type: body.mime || "image/jpeg", data: body.image } }], key);
+        break;
+      }
+      case "finalize": {
+        const answers = Array.isArray(body.answers) ? body.answers.slice(0, 15) : [];
+        out = await callGemini(MODEL, [{ text: FINALIZE_PROMPT(lang, body.docLang) + "\n\nForm: " + String(body.formTitle || "").slice(0, 200) + "\nAnswers:\n" + JSON.stringify(answers).slice(0, 6000) }], key);
+        break;
+      }
+      case "chat": {
+        const text = String(body.text || "").slice(0, 1500);
+        if (!text) return res.status(400).json({ error: "no_text" });
+        out = await callGemini(MODEL, [{ text: CHAT_PROMPT(lang, String(body.papers || "").slice(0, 1500)) + "\n\nUser said: " + text }], key);
+        break;
+      }
+      case "translate": {
+        const text = String(body.text || "").slice(0, 1000);
+        const to = L(body.to), from = body.from ? L(body.from) : "the source language";
+        if (!text) return res.status(400).json({ error: "no_text" });
+        const t = await callGemini(FAST, [{ text: `Translate from ${from} to ${to}. The speaker may use a dialect: understand it. This is spoken conversation between two people (doctor, taxi, shop, office). Keep the meaning and the tone, natural spoken words. Output ONLY the translation, nothing else.\n\n${text}` }], key, { json: false, fast: true });
+        out = { text: t };
+        break;
+      }
+      default:
+        return res.status(400).json({ error: "bad_action" });
     }
-    // Rien n'est enregistré : la photo et les réponses ne sont pas stockées.
+    // Rien n'est enregistré côté serveur : photos, voix et réponses ne sont pas stockées.
     return res.status(200).json({ ok: true, ms: Date.now() - started, result: out });
   } catch (e) {
     const busy = e.status === 429;
     return res.status(busy ? 429 : 502).json({ error: busy ? "busy" : "ai_error", detail: String(e.message || e).slice(0, 300) });
   }
 }
-
