@@ -125,6 +125,9 @@ nav button.on{color:var(--gold)}
       <button class="pick" data-voice="m" data-t="male"></button>
     </div>
     <button class="btn gold" style="width:100%;margin-top:16px" id="btnStart" data-t="start"></button>
+    <h2 data-t="myData" style="margin-top:26px"></h2>
+    <p class="soft" style="font-size:14px;line-height:1.5" data-t="dataNote"></p>
+    <button class="btn" style="width:100%;background:#3A1A14;color:#FFD9C9" id="btnDelAll" data-t="delAll"></button>
   </div>
 </section>
 
@@ -146,7 +149,9 @@ nav button.on{color:var(--gold)}
       <button class="btn gold" id="btnSend" style="flex:2"><span data-t="send"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
     </div>
   </div>
-  <div class="card" id="replyCard" hidden><div class="v" id="replyText"></div></div>
+  <div class="card" id="replyCard" hidden style="position:relative;padding-inline-end:52px">
+    <button id="btnCloseReply" aria-label="close" style="position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;border:1px solid #2F5E57;background:#0E2622;color:var(--ink);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="v" id="replyText"></div></div>
   <div class="row" style="margin-top:14px">
     <button class="btn gold" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><span data-t="photo"></span></button>
     <button class="btn ghost" id="btnGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/></svg><span data-t="gallery"></span></button>
@@ -271,8 +276,8 @@ const LANGS = [
   {c:"es", name:"Español", sub:"Spanish", rec:"es-ES", tts:"es"},
 ];
 const DIALS = [
-  {c:"gulf", name:"خليجي / إماراتي", rec:"ar-AE"}, {c:"egy", name:"مصري", rec:"ar-EG"}, {c:"lev", name:"شامي", rec:"ar-LB"},
-  {c:"magh", name:"مغاربي / دارجة", rec:"ar-DZ"}, {c:"sud", name:"سوداني", rec:"ar-SD"}, {c:"irq", name:"عراقي", rec:"ar-IQ"},
+  {c:"gulf", name:"خليجي (إماراتي، سعودي، قطري…)", rec:"ar-AE"}, {c:"egy", name:"مصري", rec:"ar-EG"},
+  {c:"lev", name:"شامي (سوري، فلسطيني، أردني، لبناني)", rec:"ar-JO"}, {c:"dz", name:"جزائري", rec:"ar-DZ"},
 ];
 const T = {
  ar:{chooseVoice:"أي صوت تفضّل؟",female:"صوت امرأة",male:"صوت رجل",start:"ابدأ",tagline:"صوّر الورقة، وأنا أقرؤها وأشرحها وأساعدك في تعبئتها.",takePhoto:"صوّر الورقة",fromGallery:"اختر صورة",working:"أقرأ الورقة الآن…",repeat:"أعِد",readOriginal:"النص الأصلي",fillForm:"عبّئ الاستمارة معي",newDoc:"ورقة جديدة",tapMic:"اضغط وتكلّم",listening:"أسمعك الآن…",typeHere:"أو اكتب هنا",next:"التالي",skip:"تخطَّ هذا السؤال",heardIs:"فهمت:",checking:"أراجع إجاباتك…",allRight:"هل كل شيء صحيح؟",confirmAll:"نعم، كله صحيح",fix:"تصحيح",done:"جاهز! اعرض هذه الشاشة في المكتب أو اطبعها. أنت من يرسل ويوقّع.",print:"طباعة / PDF",errBusy:"عليّ ضغط كبير الآن. حاول بعد دقيقة.",errGen:"لم أنجح هذه المرة. حاول مرة أخرى.",tryAgain:"حاول مرة أخرى",deadlineLbl:"آخر موعد",todoLbl:"ما عليك فعله",warnLbl:"انتبه",unsure:"تحقّق من هذا",privacy:"صورتك لا تُحفظ.",limits:"صوت لا يدفع ولا يوقّع ولا يرسل شيئًا مكانك.",qOf:"سؤال {n} من {t}",noMic:"الميكروفون لا يعمل هنا. اكتب إجابتك.",settings:"اللغة والصوت",noForm:"لا توجد استمارة لتعبئتها في هذه الورقة.",askOk:"هل هذا صحيح؟"},
@@ -297,6 +302,9 @@ const T2 = {
 for (const k in T2) T[k] = Object.assign(T[k] || {}, T2[k]);
 const T3 = {"ar": {"howToFix": "كيف تحلّها", "openOfficial": "افتح الموقع الرسمي: ", "futureNote": "قريبًا، باتفاق مع الجهات الرسمية، سيفتح صوت التطبيق ويحضّر كل شيء، وأنت تتحقق قبل التأكيد.", "stopBtn": "توقّف", "noted": "سجّلت: ", "prefilled": "عندي هذه المعلومات من قبل، سأكتبها: ", "stopped": "حسنًا، توقفت. هذا ما كتبته حتى الآن."}, "en": {"howToFix": "How to solve it", "openOfficial": "Open the official site: ", "futureNote": "Soon, with official agreements, Sawt will open the app and prepare everything. You check before you confirm.", "stopBtn": "Stop", "noted": "I wrote: ", "prefilled": "I already know this, I am filling it in: ", "stopped": "OK, I stopped. Here is what I filled so far."}, "fr": {"howToFix": "Comment régler", "openOfficial": "Ouvrir le site officiel : ", "futureNote": "Bientôt, avec l'accord des autorités, Sawt ouvrira l'application et préparera tout. Tu vérifieras avant de valider.", "stopBtn": "Arrêter", "noted": "J'ai noté : ", "prefilled": "Je connais déjà ces informations, je les remplis : ", "stopped": "D'accord, j'arrête. Voici ce que j'ai rempli."}, "es": {"howToFix": "Cómo resolverlo", "openOfficial": "Abrir la web oficial: ", "futureNote": "Pronto, con acuerdos oficiales, Sawt abrirá la aplicación y lo preparará todo. Tú revisas antes de confirmar.", "stopBtn": "Parar", "noted": "He anotado: ", "prefilled": "Ya conozco estos datos, los relleno: ", "stopped": "Vale, paro. Esto es lo que he rellenado."}, "hi": {"howToFix": "इसे कैसे सुलझाएँ", "openOfficial": "आधिकारिक साइट खोलें: ", "futureNote": "जल्द ही, सरकारी समझौते से, Sawt ऐप खोलकर सब तैयार करेगा। पुष्टि से पहले आप जाँचेंगे।", "stopBtn": "रुकें", "noted": "मैंने लिखा: ", "prefilled": "यह जानकारी मेरे पास पहले से है, मैं भर रहा हूँ: ", "stopped": "ठीक है, मैं रुक गया। अब तक इतना भरा है।"}, "ur": {"howToFix": "اسے کیسے حل کریں", "openOfficial": "سرکاری ویب سائٹ کھولیں: ", "futureNote": "جلد ہی، سرکاری معاہدے سے، Sawt ایپ کھول کر سب تیار کرے گا۔ تصدیق سے پہلے آپ دیکھیں گے۔", "stopBtn": "رکیں", "noted": "میں نے لکھا: ", "prefilled": "یہ معلومات میرے پاس پہلے سے ہیں، میں بھر رہا ہوں: ", "stopped": "ٹھیک ہے، میں رک گیا۔ اب تک یہ بھرا ہے۔"}, "ml": {"howToFix": "ഇത് എങ്ങനെ പരിഹരിക്കാം", "openOfficial": "ഔദ്യോഗിക സൈറ്റ് തുറക്കൂ: ", "futureNote": "ഉടൻ, ഔദ്യോഗിക കരാറോടെ, Sawt ആപ്പ് തുറന്ന് എല്ലാം തയ്യാറാക്കും. സ്ഥിരീകരിക്കും മുമ്പ് നിങ്ങൾ പരിശോധിക്കും.", "stopBtn": "നിർത്തൂ", "noted": "ഞാൻ എഴുതി: ", "prefilled": "ഈ വിവരങ്ങൾ എന്റെ പക്കലുണ്ട്, ഞാൻ പൂരിപ്പിക്കുന്നു: ", "stopped": "ശരി, നിർത്തി. ഇതുവരെ പൂരിപ്പിച്ചത് ഇതാ."}, "bn": {"howToFix": "কীভাবে সমাধান করবেন", "openOfficial": "সরকারি সাইট খুলুন: ", "futureNote": "শিগগিরই, সরকারি চুক্তির মাধ্যমে, Sawt অ্যাপ খুলে সব প্রস্তুত করবে। নিশ্চিত করার আগে আপনি দেখে নেবেন।", "stopBtn": "থামুন", "noted": "আমি লিখেছি: ", "prefilled": "এই তথ্য আমার কাছে আছে, আমি পূরণ করছি: ", "stopped": "ঠিক আছে, থামলাম। এ পর্যন্ত যা পূরণ করেছি।"}};
 for (const k in T3) Object.assign(T[k], T3[k]);
+const T4 = {"ar": {"del_": "حذف", "delSure": "متأكد؟ احذف", "myData": "بياناتي", "dataNote": "أوراقك ومحادثاتك ومعلوماتك محفوظة في هذا الهاتف فقط. يمكنك حذفها في أي وقت.", "delAll": "احذف كل بياناتي", "delAllSure": "متأكد؟ سيُحذف كل شيء", "deleted": "تم الحذف.", "liveMode": "صوت طبيعي", "simpleMode": "وضع بسيط"}, "en": {"del_": "Delete", "delSure": "Sure? Delete", "myData": "My data", "dataNote": "Your papers, chats and details are kept only on this phone. You can delete them at any time.", "delAll": "Delete all my data", "delAllSure": "Sure? Everything will be deleted", "deleted": "Deleted.", "liveMode": "Natural voice", "simpleMode": "Simple mode"}, "fr": {"del_": "Supprimer", "delSure": "Sûr ? Supprimer", "myData": "Mes données", "dataNote": "Tes papiers, discussions et informations restent seulement dans ce téléphone. Tu peux les supprimer à tout moment.", "delAll": "Supprimer toutes mes données", "delAllSure": "Sûr ? Tout sera supprimé", "deleted": "Supprimé.", "liveMode": "Voix naturelle", "simpleMode": "Mode simple"}, "es": {"del_": "Borrar", "delSure": "¿Seguro? Borrar", "myData": "Mis datos", "dataNote": "Tus papeles, charlas y datos se guardan solo en este teléfono. Puedes borrarlos cuando quieras.", "delAll": "Borrar todos mis datos", "delAllSure": "¿Seguro? Se borrará todo", "deleted": "Borrado.", "liveMode": "Voz natural", "simpleMode": "Modo simple"}, "hi": {"del_": "हटाएँ", "delSure": "पक्का? हटाएँ", "myData": "मेरा डेटा", "dataNote": "आपके कागज़, बातचीत और जानकारी सिर्फ़ इस फ़ोन में रहती है। आप कभी भी हटा सकते हैं।", "delAll": "मेरा सारा डेटा हटाएँ", "delAllSure": "पक्का? सब कुछ हट जाएगा", "deleted": "हटा दिया।", "liveMode": "प्राकृतिक आवाज़", "simpleMode": "सरल मोड"}, "ur": {"del_": "حذف کریں", "delSure": "پکا؟ حذف کریں", "myData": "میرا ڈیٹا", "dataNote": "آپ کے کاغذات، گفتگو اور معلومات صرف اس فون میں رہتی ہیں۔ آپ کبھی بھی حذف کر سکتے ہیں۔", "delAll": "میرا سارا ڈیٹا حذف کریں", "delAllSure": "پکا؟ سب کچھ حذف ہو جائے گا", "deleted": "حذف ہو گیا۔", "liveMode": "قدرتی آواز", "simpleMode": "سادہ موڈ"}, "ml": {"del_": "നീക്കം ചെയ്യൂ", "delSure": "ഉറപ്പാണോ? നീക്കം ചെയ്യൂ", "myData": "എന്റെ വിവരങ്ങൾ", "dataNote": "നിങ്ങളുടെ കടലാസുകളും സംഭാഷണങ്ങളും വിവരങ്ങളും ഈ ഫോണിൽ മാത്രം. എപ്പോൾ വേണമെങ്കിലും നീക്കം ചെയ്യാം.", "delAll": "എന്റെ എല്ലാ വിവരങ്ങളും നീക്കം ചെയ്യൂ", "delAllSure": "ഉറപ്പാണോ? എല്ലാം പോകും", "deleted": "നീക്കം ചെയ്തു.", "liveMode": "സ്വാഭാവിക ശബ്ദം", "simpleMode": "ലളിത മോഡ്"}, "bn": {"del_": "মুছুন", "delSure": "নিশ্চিত? মুছুন", "myData": "আমার তথ্য", "dataNote": "আপনার কাগজ, কথোপকথন আর তথ্য শুধু এই ফোনে থাকে। যেকোনো সময় মুছতে পারেন।", "delAll": "আমার সব তথ্য মুছুন", "delAllSure": "নিশ্চিত? সব মুছে যাবে", "deleted": "মুছে ফেলা হয়েছে।", "liveMode": "স্বাভাবিক কণ্ঠ", "simpleMode": "সহজ মোড"}};
+for (const k in T4) Object.assign(T[k], T4[k]);
+
 
 
 
@@ -311,9 +319,10 @@ const $ = (id) => document.getElementById(id);
 const Lg = (c) => LANGS.find((l) => l.c === (c || S.lang)) || LANGS[1];
 const t = (k) => (T[S.lang] || T.en)[k] || T.en[k] || k;
 const recLang = (c) => (c || S.lang) === "ar" && S.style === "dialect" ? (DIALS.find(d => d.c === S.dialect) || DIALS[0]).rec : Lg(c).rec;
+if (!["gulf","egy","lev","dz"].includes(S.dialect)) S.dialect = "gulf";
 
 function show(id) {
-  if (id !== S.screen) { stopListen(); }
+  if (id !== S.screen) { stopListen(); if (typeof liveSess !== "undefined" && liveSess) liveSess.close(); }
   S.screen = id;
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === id || (b.dataset.go === "sHome" && ["sResult","sAsk","sReview","sDone","sWork","sErr"].includes(id))));
@@ -375,26 +384,50 @@ const stopSpeak = () => { try { speechSynthesis.cancel(); } catch(e){} };
 /* ---------- Écoute : on touche une fois, on parle, on touche encore (ou on se tait) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, recOwner = null;
+// Écoute robuste (iPhone et Android) :
+// - on touche une fois, on parle ; on retouche pour finir, ou on se tait ~2 s après avoir parlé ;
+// - si le téléphone coupe trop tôt (fréquent sur iPhone), on relance tout seul et on garde le début de la phrase ;
+// - on garde aussi le texte « provisoire » (l'iPhone ne marque pas toujours la fin des phrases).
+let listenCtl = null;
 function listen(owner, lang, onText, onEnd) {
   if (!SR) { onEnd && onEnd("", true); return; }
-  if (rec && recOwner === owner) { rec.stop(); return; }   // 2e toucher = fini
+  if (listenCtl && listenCtl.owner === owner) { listenCtl.finish(); return; }   // 2e toucher = fini
   stopListen(); stopSpeak();
-  let finalText = "";
-  rec = new SR(); recOwner = owner;
-  rec.lang = lang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-  let silence = null;
-  const arm = () => { clearTimeout(silence); silence = setTimeout(() => rec && rec.stop(), 2200); };
-  rec.onstart = () => { arm(); onText && onText("", true); };
-  rec.onresult = (e) => {
-    let interim = ""; finalText = "";
-    for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
-    onText && onText((finalText + " " + interim).trim(), true); arm();
+  const ctl = { owner, base:"", text:"", gotSpeech:false, done:false, userStop:false, t0:Date.now(), lastRes:0, silence:null, guard:null };
+  listenCtl = ctl; recOwner = owner;
+  const end = (err) => {
+    if (ctl.done) return; ctl.done = true;
+    clearTimeout(ctl.silence); clearTimeout(ctl.guard);
+    try { rec && rec.abort(); } catch(e){}
+    rec = null; recOwner = null; if (listenCtl === ctl) listenCtl = null;
+    onEnd && onEnd(ctl.text.trim(), !!err);
   };
-  rec.onerror = () => {};
-  rec.onend = () => { clearTimeout(silence); const r = rec; rec = null; recOwner = null; onEnd && onEnd(finalText.trim(), false); };
-  try { rec.start(); } catch(e) { rec = null; recOwner = null; onEnd && onEnd("", true); }
+  ctl.finish = () => { ctl.userStop = true; try { rec && rec.stop(); } catch(e){} ctl.guard = setTimeout(() => end(), 900); };
+  const armSilence = () => { clearTimeout(ctl.silence); ctl.silence = setTimeout(() => ctl.finish(), 2000); };
+  const start = () => {
+    const r = new SR(); rec = r;
+    r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+    r.onresult = (e) => {
+      let t = ""; for (const x of e.results) t += x[0].transcript;
+      ctl.text = (ctl.base + " " + t).replace(/\s+/g, " ").trim();
+      if (t.trim()) { ctl.gotSpeech = true; ctl.lastRes = Date.now(); armSilence(); }
+      onText && onText(ctl.text, true);
+    };
+    r.onerror = (e) => { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) end(true); };
+    r.onend = () => {
+      if (ctl.done) return;
+      const tooEarly = !ctl.userStop && Date.now() - ctl.t0 < 30000 && (!ctl.gotSpeech || Date.now() - ctl.lastRes < 1800);
+      if (tooEarly) { ctl.base = ctl.text; try { start(); } catch(e) { end(); } return; }   // le téléphone a coupé trop tôt : on continue
+      end();
+    };
+    r.start();
+  };
+  try { start(); onText && onText("", true); } catch(e) { end(true); }
 }
-function stopListen() { if (rec) { try { rec.abort(); } catch(e){} rec = null; recOwner = null; } }
+function stopListen() {
+  if (listenCtl) { listenCtl.done = true; clearTimeout(listenCtl.silence); clearTimeout(listenCtl.guard); listenCtl = null; }
+  if (rec) { try { rec.abort(); } catch(e){} } rec = null; recOwner = null;
+}
 
 /* ---------- Mémoire locale (dans le téléphone) ---------- */
 const papers = () => LS.get("sawt_papers", []);
@@ -421,11 +454,14 @@ $("orb").onclick = () => {
     setOrb("idle");
     if (err) { $("talkBox").hidden = false; $("heardHome").contentEditable = "true"; $("heardHome").focus(); return; }
     heard = txt; $("heardHome").textContent = txt; $("talkBox").hidden = !txt;
+    if (txt) sendHome();   // envoi automatique dès qu'on a fini de parler
   });
 };
+$("btnCloseReply").onclick = () => { stopSpeak(); $("replyCard").hidden = true; $("replyText").textContent = ""; $("talkBox").hidden = true; $("heardHome").textContent = ""; };
 $("btnHearBack").onclick = () => speak($("heardHome").textContent);
 $("btnCancelTalk").onclick = () => { stopListen(); setOrb("idle"); $("talkBox").hidden = true; heard = ""; };
-$("btnSend").onclick = async () => {
+$("btnSend").onclick = () => sendHome();
+async function sendHome() {
   stopListen(); setOrb("idle");
   const text = ($("heardHome").textContent || "").trim();
   if (!text || text === "…") return;
@@ -442,7 +478,7 @@ $("btnSend").onclick = async () => {
     });
     if (r.intent === "photo") { $("btnCam").animate([{ transform:"scale(1)" },{ transform:"scale(1.06)" },{ transform:"scale(1)" }], { duration:700, iterations:3 }); }
   } catch (e) { $("replyText").textContent = e.code === "busy" ? t("errBusy") : t("errGen"); }
-};
+}
 function renderReminder() {
   const next = papers().filter(p => !p.done && daysTo(p.deadline_iso) !== null).sort((a,b) => daysTo(a.deadline_iso) - daysTo(b.deadline_iso))[0];
   const box = $("nextReminder"); box.innerHTML = "";
@@ -566,7 +602,7 @@ function formListen() {
     if (txt) { $("aHeard").textContent = txt; $("aType").value = txt; speak(t("noted") + txt, null, () => { if (run === formRun && S.screen === "sAsk") nextQ(false); }); }
   });
 }
-$("btnMic").onclick = () => { if (rec && recOwner === "form") { rec.stop(); return; } stopSpeak(); formListen(); };
+$("btnMic").onclick = () => { if (listenCtl && listenCtl.owner === "form") { listenCtl.finish(); return; } stopSpeak(); formListen(); };
 $("aType").oninput = () => ($("aHeard").textContent = $("aType").value);
 function nextQ(skip) {
   stopListen(); $("btnMic").classList.remove("live");
@@ -612,6 +648,10 @@ function initInterp() {
   if (!$("sayThem").textContent) $("sayThem").textContent = (T[$("langThem").value] || T.en).tapOnce;
 }
 function interpTurn(side) {
+  if (LIVE.ok && !DEMO) return liveTurn(side);
+  return interpTurnSimple(side);
+}
+function interpTurnSimple(side) {
   const me = side === "me";
   const from = $(me ? "langMe" : "langThem").value, to = $(me ? "langThem" : "langMe").value;
   const mic = $(me ? "micMe" : "micThem"), mine = $(me ? "sayMe" : "sayThem"), other = $(me ? "sayThem" : "sayMe"), otherOrig = $(me ? "origThem" : "origMe");
@@ -631,8 +671,117 @@ function interpTurn(side) {
     } catch (e) { other.textContent = e.code === "busy" ? t("errBusy") : t("errGen"); }
   });
 }
+
+/* ---------- Interprète « voix naturelle » : Gemini Live Translate (voix → voix) ----------
+   La voix est envoyée directement à l'IA de Google, qui comprend, traduit et répond avec une voix naturelle.
+   La vraie clé reste sur le serveur : le téléphone reçoit un jeton à usage unique, valable 2 minutes.
+   Si ça échoue, on repasse automatiquement en « mode simple » (micro du téléphone + traduction + voix du téléphone). */
+const LIVE = { ok: true };
+let liveSess = null, AC = null;
+const audioCtx = () => { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; };
+const b64 = (buf) => { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+function liveTurn(side) {
+  if (liveSess && liveSess.side === side) { liveSess.finish(); return; }
+  if (liveSess) liveSess.close();
+  stopListen(); stopSpeak();
+  const me = side === "me";
+  const from = $(me ? "langMe" : "langThem").value, to = $(me ? "langThem" : "langMe").value;
+  const mic = $(me ? "micMe" : "micThem"), mine = $(me ? "sayMe" : "sayThem"), other = $(me ? "sayThem" : "sayMe"), otherOrig = $(me ? "origThem" : "origMe");
+  const ac = audioCtx();   // créé pendant le toucher (obligatoire sur iPhone)
+  const S2 = { side, sending:false, closed:false, spoke:false, lastVoice:0, tEnd:0, gotAudio:false, inTxt:"", outTxt:"", nextT:0, buf:[], idle:null };
+  liveSess = S2;
+  mic.classList.add("live"); mine.textContent = (T[from] || T.en).listening; other.textContent = ""; otherOrig.textContent = "";
+  $("statusMe").textContent = t("liveMode");
+  const fallback = () => { if (S2.closed) return; S2.close(); LIVE.ok = false; $("statusMe").textContent = t("simpleMode"); interpTurnSimple(side); };
+  S2.close = () => {
+    if (S2.closed) return; S2.closed = true; clearTimeout(S2.idle);
+    try { S2.proc && S2.proc.disconnect(); S2.src && S2.src.disconnect(); } catch(e){}
+    try { S2.stream && S2.stream.getTracks().forEach((tr) => tr.stop()); } catch(e){}
+    try { S2.ws && S2.ws.close(); } catch(e){}
+    mic.classList.remove("live"); if (liveSess === S2) liveSess = null;
+  };
+  S2.finish = () => {
+    if (!S2.sending) return; S2.sending = false; S2.tEnd = performance.now(); mic.classList.remove("live");
+    try { S2.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch(e){}
+    try { S2.stream.getTracks().forEach((tr) => tr.stop()); } catch(e){}
+    S2.idle = setTimeout(() => S2.close(), 9000);
+  };
+  const play = (b64data) => {
+    const bin = atob(b64data), n = bin.length >> 1, f = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; f[i] = v / 32768; }
+    const buf = ac.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
+    const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+    const at = Math.max(ac.currentTime + 0.03, S2.nextT); src.start(at); S2.nextT = at + buf.duration;
+    if (!S2.gotAudio) { S2.gotAudio = true; if (S2.tEnd) $("statusMe").textContent = t("liveMode") + " · " + ((performance.now() - S2.tEnd) / 1000).toFixed(1) + " s"; }
+    clearTimeout(S2.idle); S2.idle = setTimeout(() => S2.close(), Math.max(2500, (S2.nextT - ac.currentTime) * 1000 + 2500));
+  };
+  (async () => {
+    let tok;
+    try {
+      S2.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      tok = await api({ action: "live_token", to });
+    } catch (e) { return fallback(); }
+    if (S2.closed) return;
+    const ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(tok.token));
+    S2.ws = ws; let ready = false;
+    const startTimer = setTimeout(() => { if (!ready) fallback(); }, 6000);
+    ws.onopen = () => ws.send(JSON.stringify({ setup: { model: "models/" + tok.model, generationConfig: { responseModalities: ["AUDIO"], inputAudioTranscription: {}, outputAudioTranscription: {}, translationConfig: { targetLanguageCode: to, echoTargetLanguage: false } } } }));
+    ws.onerror = () => { if (!ready) fallback(); };
+    ws.onclose = () => { clearTimeout(startTimer); if (!ready) fallback(); else S2.close(); };
+    ws.onmessage = async (ev) => {
+      let m; try { m = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch(e) { return; }
+      if (m.setupComplete && !ready) { ready = true; clearTimeout(startTimer); startMic(); return; }
+      const sc = m.serverContent; if (!sc) return;
+      if (sc.inputTranscription && sc.inputTranscription.text) { S2.inTxt += sc.inputTranscription.text; mine.textContent = S2.inTxt; }
+      if (sc.outputTranscription && sc.outputTranscription.text) { S2.outTxt += sc.outputTranscription.text; other.textContent = S2.outTxt; otherOrig.textContent = S2.inTxt ? "« " + S2.inTxt + " »" : ""; }
+      ((sc.modelTurn && sc.modelTurn.parts) || []).forEach((p) => { if (p.inlineData && p.inlineData.data) play(p.inlineData.data); });
+      if ((sc.turnComplete || sc.generationComplete) && !S2.sending && S2.outTxt) {
+        logChat("interp", Lg(from).name + " → " + Lg(to).name, S2.inTxt + "\n→ " + S2.outTxt);
+      }
+    };
+    function startMic() {
+      S2.src = ac.createMediaStreamSource(S2.stream);
+      S2.proc = ac.createScriptProcessor(4096, 1, 1);
+      const ratio = ac.sampleRate / 16000; let pend = [];
+      S2.sending = true; S2.t0 = performance.now();
+      S2.proc.onaudioprocess = (e) => {
+        if (!S2.sending) return;
+        const inp = e.inputBuffer.getChannelData(0);
+        let sum = 0; for (let i = 0; i < inp.length; i++) sum += inp[i] * inp[i];
+        const rms = Math.sqrt(sum / inp.length), now = performance.now();
+        if (rms > 0.02) { S2.spoke = true; S2.lastVoice = now; }
+        for (let i = 0; i < inp.length / ratio; i++) pend.push(inp[Math.floor(i * ratio)] || 0);
+        if (pend.length >= 1600) {
+          const pcm = new Int16Array(pend.length);
+          for (let i = 0; i < pend.length; i++) { const v = Math.max(-1, Math.min(1, pend[i])); pcm[i] = v < 0 ? v * 32768 : v * 32767; }
+          pend = [];
+          try { ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(pcm.buffer), mimeType: "audio/pcm;rate=16000" } } })); } catch(e){}
+        }
+        // fin automatique : 1,5 s de silence après avoir parlé, ou 25 s maximum
+        if ((S2.spoke && now - S2.lastVoice > 1500) || now - S2.t0 > 25000) S2.finish();
+      };
+      const mute = ac.createGain(); mute.gain.value = 0;
+      S2.src.connect(S2.proc); S2.proc.connect(mute); mute.connect(ac.destination);
+    }
+  })();
+}
 $("micMe").onclick = () => interpTurn("me");
 $("micThem").onclick = () => interpTurn("them");
+
+/* ---------- Supprimer (2 touches pour éviter les erreurs) ---------- */
+function delButton(onDelete) {
+  const b = document.createElement("button");
+  b.className = "btn ghost"; b.style.minHeight = "40px"; b.style.fontSize = "13px"; b.style.color = "#FFB8A0";
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span></span>';
+  const label = b.querySelector("span"); label.textContent = t("del_");
+  let armed = false, timer = null;
+  b.onclick = (ev) => {
+    ev.stopPropagation();
+    if (!armed) { armed = true; label.textContent = t("delSure"); b.style.background = "#5A1E14"; timer = setTimeout(() => { armed = false; label.textContent = t("del_"); b.style.background = ""; }, 4000); return; }
+    clearTimeout(timer); onDelete();
+  };
+  return b;
+}
 
 /* ---------- Mes papiers ---------- */
 const DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>';
@@ -657,6 +806,7 @@ function renderPapers() {
         b.onclick = (ev) => { ev.stopPropagation(); const all = papers(); const f = all.find(y => y.id === x.id); if (f) f.done = true; savePapers(all); renderPapers(); };
         it.appendChild(b);
       }
+      it.appendChild(delButton(() => { savePapers(papers().filter(y => y.id !== x.id)); renderPapers(); }));
       box.appendChild(it);
     });
   };
@@ -681,7 +831,13 @@ function renderChats() {
     b.querySelector("b").textContent = x.title || "";
     b.querySelector(".t span").textContent = (x.text || "").split("\n").pop();
     b.lastChild.textContent = new Date(x.at).toLocaleString(S.lang, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
-    b.onclick = () => { $("chatDetail").hidden = false; $("cdTitle").textContent = x.title || ""; $("cdText").textContent = x.text || ""; speak(x.text); $("chatDetail").scrollIntoView({ behavior:"smooth" }); };
+    b.onclick = () => {
+      $("chatDetail").hidden = false; $("cdTitle").textContent = x.title || ""; $("cdText").textContent = x.text || "";
+      const old = $("chatDetail").querySelector(".btn"); if (old) old.remove();
+      const d = delButton(() => { LS.set("sawt_chats", chats().filter(y => y.at !== x.at)); renderChats(); }); d.style.marginTop = "12px"; d.style.width = "100%";
+      $("chatDetail").appendChild(d);
+      speak(x.text); $("chatDetail").scrollIntoView({ behavior:"smooth" });
+    };
     box.appendChild(b);
   });
 }
@@ -698,12 +854,24 @@ function buildSetup() {
   const dg = $("dialGrid"); dg.innerHTML = "";
   DIALS.forEach((d) => { const b = document.createElement("button"); b.className = "pick" + (d.c === S.dialect ? " sel" : ""); b.textContent = d.name; b.onclick = () => { S.dialect = d.c; save(); buildSetup(); }; dg.appendChild(b); });
   $("styleBox").hidden = !S.lang;
+  // Le choix « langue officielle / dialecte » n'existe que pour l'arabe.
+  if (S.lang !== "ar" && S.style !== "official") { S.style = "official"; save(); }
+  document.querySelectorAll("[data-style]").forEach((b) => (b.parentElement.hidden = S.lang !== "ar"));
+  document.querySelector('#styleBox h2[data-t="style"]').hidden = S.lang !== "ar";
   $("dialBox").hidden = !(S.lang === "ar" && S.style === "dialect");
   document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("sel", b.dataset.style === S.style));
   document.querySelectorAll("[data-voice]").forEach((b) => b.classList.toggle("sel", b.dataset.voice === S.voice));
 }
 document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { S.style = b.dataset.style; save(); buildSetup(); }));
 document.querySelectorAll("[data-voice]").forEach((b) => (b.onclick = () => { S.voice = b.dataset.voice; save(); buildSetup(); applyLang(); speak(t(S.voice === "m" ? "male" : "female")); }));
+(function () {
+  let armed = false;
+  $("btnDelAll").onclick = () => {
+    if (!armed) { armed = true; $("btnDelAll").textContent = t("delAllSure"); setTimeout(() => { armed = false; $("btnDelAll").textContent = t("delAll"); }, 4000); return; }
+    ["sawt_papers", "sawt_chats", "sawt_profile"].forEach((k) => { try { localStorage.removeItem(k); } catch(e){} });
+    armed = false; $("btnDelAll").textContent = t("deleted");
+  };
+})();
 $("btnStart").onclick = () => { interpReady = false; show("sHome"); speak(t("heroTitle")); };
 $("btnSettings").onclick = () => { stopSpeak(); buildSetup(); show("sSetup"); };
 
