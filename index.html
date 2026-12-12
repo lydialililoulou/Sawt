@@ -229,7 +229,8 @@ nav button.on{color:var(--gold)}
     <div class="hd"><select id="langThem" aria-label="language"></select><button class="mic" id="micThem" aria-label="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     <div class="say" id="sayThem"></div><div class="orig" id="origThem"></div>
   </div>
-  <div class="divider"><i></i><span data-t="interpHint"></span><i></i></div>
+  <div class="divider"><i></i><span data-t="interpHint"></span><i></i>
+    <button id="btnClearInterp" aria-label="clear" style="flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #2F5E57;background:#0E2622;color:var(--ink);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="half me">
     <div class="hd"><select id="langMe" aria-label="language"></select><span class="soft" id="statusMe" style="font-size:13px"></span></div>
     <div class="say" id="sayMe"></div><div class="orig" id="origMe"></div>
@@ -676,7 +677,8 @@ function interpTurnSimple(side) {
    La voix est envoyée directement à l'IA de Google, qui comprend, traduit et répond avec une voix naturelle.
    La vraie clé reste sur le serveur : le téléphone reçoit un jeton à usage unique, valable 2 minutes.
    Si ça échoue, on repasse automatiquement en « mode simple » (micro du téléphone + traduction + voix du téléphone). */
-const LIVE = { ok: true };
+// Voix naturelle : désactivée par défaut tant qu'elle n'est pas validée (activer avec ?live=1 dans l'adresse pour tester).
+const LIVE = { ok: new URLSearchParams(location.search).has("live") };
 let liveSess = null, AC = null;
 const audioCtx = () => { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; };
 const b64 = (buf) => { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -692,7 +694,7 @@ function liveTurn(side) {
   liveSess = S2;
   mic.classList.add("live"); mine.textContent = (T[from] || T.en).listening; other.textContent = ""; otherOrig.textContent = "";
   $("statusMe").textContent = t("liveMode");
-  const fallback = () => { if (S2.closed) return; S2.close(); LIVE.ok = false; $("statusMe").textContent = t("simpleMode"); interpTurnSimple(side); };
+  const fallback = (why) => { if (S2.closed) return; S2.close(); LIVE.ok = false; $("statusMe").textContent = t("simpleMode") + (why ? " (" + why + ")" : ""); interpTurnSimple(side); };
   S2.close = () => {
     if (S2.closed) return; S2.closed = true; clearTimeout(S2.idle);
     try { S2.proc && S2.proc.disconnect(); S2.src && S2.src.disconnect(); } catch(e){}
@@ -720,14 +722,14 @@ function liveTurn(side) {
     try {
       S2.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
       tok = await api({ action: "live_token", to });
-    } catch (e) { return fallback(); }
+    } catch (e) { return fallback(e && (e.code || e.name || e.message)); }
     if (S2.closed) return;
     const ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + encodeURIComponent(tok.token));
     S2.ws = ws; let ready = false;
-    const startTimer = setTimeout(() => { if (!ready) fallback(); }, 6000);
+    const startTimer = setTimeout(() => { if (!ready) fallback("timeout"); }, 6000);
     ws.onopen = () => ws.send(JSON.stringify({ setup: { model: "models/" + tok.model, generationConfig: { responseModalities: ["AUDIO"], inputAudioTranscription: {}, outputAudioTranscription: {}, translationConfig: { targetLanguageCode: to, echoTargetLanguage: false } } } }));
     ws.onerror = () => { if (!ready) fallback(); };
-    ws.onclose = () => { clearTimeout(startTimer); if (!ready) fallback(); else S2.close(); };
+    ws.onclose = (ev) => { clearTimeout(startTimer); if (!ready) fallback("ws " + (ev.code || "") + " " + (ev.reason || "").slice(0, 60)); else S2.close(); };
     ws.onmessage = async (ev) => {
       let m; try { m = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch(e) { return; }
       if (m.setupComplete && !ready) { ready = true; clearTimeout(startTimer); startMic(); return; }
@@ -765,6 +767,12 @@ function liveTurn(side) {
     }
   })();
 }
+$("btnClearInterp").onclick = () => {
+  stopListen(); stopSpeak(); if (liveSess) liveSess.close();
+  ["sayMe","sayThem","origMe","origThem","statusMe"].forEach((id) => ($(id).textContent = ""));
+  $("micMe").classList.remove("live"); $("micThem").classList.remove("live");
+  initInterp();
+};
 $("micMe").onclick = () => interpTurn("me");
 $("micThem").onclick = () => interpTurn("them");
 
