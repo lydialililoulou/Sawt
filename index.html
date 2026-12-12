@@ -4,171 +4,262 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sawt · صوت</title>
-<meta name="theme-color" content="#0f5c4d">
+<meta name="theme-color" content="#0B1F1C">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-:root{--g:#0f5c4d;--g2:#14806b;--sand:#f6f1e7;--ink:#1d2a27;--soft:#5d6b67;--line:#e3dccd;--warn:#b5481f;--ok:#1f7a3f;--card:#fff}
+:root{--bg:#0B1F1C;--card:#13332D;--card2:#16332E;--line:#24504A;--ink:#F3EDE2;--soft:#9FB9B2;--gold:#E8C48A;--gold2:#B9863F;--amber:#3A2A12;--warn:#F0B27A;--ok:#8FD3C0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--sand);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Arabic","Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Bengali",Tahoma,sans-serif}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
-header{width:100%;background:var(--g);color:#fff;padding:14px 18px calc(14px);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:.3px}
-.brand .dot{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}
-.brand .dot svg{width:20px;height:20px}
-header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:15px}
-main{width:100%;max-width:560px;padding:18px 16px 40px;flex:1}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Arabic","Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Bengali",Tahoma,sans-serif}
+body{min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.brand b{color:var(--gold)}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+main{flex:1;padding:0 20px 110px}
 .screen{display:none}.screen.on{display:block}
-h1{font-size:24px;margin:6px 0 14px}
-p.lead{color:var(--soft);font-size:17px;margin:0 0 16px;line-height:1.5}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pick{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 10px;font-size:20px;font-weight:700;color:var(--ink);text-align:center}
-.pick small{display:block;font-weight:500;font-size:13px;color:var(--soft);margin-top:4px}
-.pick.sel{border-color:var(--g2);background:#e7f4ef}
-.big{width:100%;border:0;border-radius:22px;padding:22px 18px;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
-.big svg{width:34px;height:34px;flex:none}
-.primary{background:var(--g);color:#fff;box-shadow:0 6px 18px rgba(15,92,77,.25)}
-.second{background:var(--card);color:var(--g);border:2px solid var(--g)}
-.quiet{background:transparent;color:var(--soft);font-size:17px;font-weight:600;padding:12px}
-.camera{min-height:200px;flex-direction:column;font-size:24px}
-.camera svg{width:78px;height:78px}
-.card{background:var(--card);border-radius:18px;padding:18px;margin:12px 0;border:1px solid var(--line)}
-.card h2{font-size:15px;margin:0 0 6px;color:var(--soft);font-weight:700;text-transform:none}
-.card .txt{font-size:19px;line-height:1.6}
-.card.warn{border-color:#f0c7b5;background:#fff6f1}.card.warn h2{color:var(--warn)}
-.tag{display:inline-block;background:#e7f4ef;color:var(--g);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin-bottom:8px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.mini{border:0;border-radius:14px;padding:14px 10px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
-.mini svg{width:22px;height:22px}
-.spin{width:64px;height:64px;border-radius:50%;border:6px solid #d7e9e3;border-top-color:var(--g);animation:r 1s linear infinite;margin:40px auto 18px}
-@keyframes r{to{transform:rotate(360deg)}}
+h1{font-size:26px;line-height:1.2;margin:10px 0 6px}
+h2{font-size:22px;margin:8px 0 10px}
+.soft{color:var(--soft)}
+.orbwrap{position:relative;width:220px;height:220px;margin:18px auto 6px;display:grid;place-items:center}
+.halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#E8C48A55 0%,#1E6B5E33 55%,transparent 72%);animation:br 4s ease-in-out infinite}
+.ring{position:absolute;inset:30px;border-radius:50%;border:2px solid #E8C48A66;animation:rg 2.6s ease-out infinite}
+@keyframes br{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.12);opacity:.9}}
+@keyframes rg{0%{transform:scale(.8);opacity:.6}100%{transform:scale(1.6);opacity:0}}
+.orb{position:relative;width:150px;height:150px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#F4DDB4 0%,#E8C48A 35%,#B9863F 100%);box-shadow:0 0 60px #E8C48A66;display:grid;place-items:center;color:#0B1F1C}
+.orb svg{width:58px;height:58px}
+.live .orb{background:radial-gradient(circle at 35% 30%,#FFD9C9,#F08A6B 45%,#B54A2F);animation:pl 1.1s ease-in-out infinite}
+.live .halo{animation-duration:1.2s}
+@keyframes pl{50%{transform:scale(1.06)}}
 .center{text-align:center}
-.q{font-size:24px;font-weight:800;line-height:1.4;margin:8px 0 6px}
-.qlabel{color:var(--soft);font-size:15px;margin-bottom:10px}
-.mic{width:150px;height:150px;border-radius:50%;border:0;background:var(--g);color:#fff;display:grid;place-items:center;margin:16px auto;box-shadow:0 10px 26px rgba(15,92,77,.3)}
-.mic svg{width:64px;height:64px}
-.mic.live{background:#c0392b;animation:p 1.2s ease-in-out infinite}
-@keyframes p{50%{transform:scale(1.06)}}
-.heard{font-size:22px;font-weight:700;background:#fff;border:2px dashed var(--g2);border-radius:14px;padding:14px;min-height:56px;margin:10px 0;word-break:break-word}
-input.type{width:100%;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);margin-top:6px}
-.progress{height:8px;background:#e3dccd;border-radius:9px;overflow:hidden;margin:4px 0 10px}.progress i{display:block;height:100%;background:var(--g2)}
-table.form{width:100%;border-collapse:collapse;font-size:18px}
-table.form td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
-table.form td:first-child{color:var(--soft);width:45%}
+.heard{min-height:54px;background:var(--card2);border:1px dashed var(--gold);border-radius:16px;padding:12px 14px;font-size:19px;line-height:1.45;margin:10px 0;unicode-bidi:plaintext}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{border:0;border-radius:18px;min-height:58px;padding:12px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn svg{width:22px;height:22px;flex:none}
+.gold{background:var(--gold);color:#0B1F1C}
+.ghost{background:#12302B;border:1px solid #2F5E57;color:var(--ink);font-weight:600}
+.quiet{background:transparent;color:var(--soft);font-weight:600;min-height:44px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:10px 0}
+.card .k{font-size:12px;font-weight:700;color:var(--soft);letter-spacing:.5px;margin-bottom:6px}
+.card .v{font-size:18px;line-height:1.5}
+.card.amber{background:var(--amber)}.card.amber .k{color:var(--gold)}
+.card.warn{background:#2B1E14;border:1px solid #6B4A2A}.card.warn .k{color:var(--warn)}
+.tag{display:inline-block;background:var(--amber);color:var(--gold);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.4px}
+.spin{width:64px;height:64px;border-radius:50%;border:6px solid #1E413B;border-top-color:var(--gold);animation:sp 1s linear infinite;margin:60px auto 18px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.big{font-size:22px;font-weight:800;line-height:1.4}
+.progress{height:8px;background:#1E413B;border-radius:9px;overflow:hidden;margin:6px 0 14px}.progress i{display:block;height:100%;background:var(--gold)}
+.mic{width:130px;height:130px;border-radius:50%;border:0;background:var(--gold);color:#0B1F1C;display:grid;place-items:center;margin:14px auto;box-shadow:0 0 40px #E8C48A44}
+.mic svg{width:56px;height:56px}
+.mic.live{background:#F08A6B;animation:pl 1.1s ease-in-out infinite}
+input.type{width:100%;font-size:19px;padding:14px;border-radius:14px;border:1px solid var(--line);background:#0E2622;color:var(--ink)}
+table.form{width:100%;border-collapse:collapse;font-size:17px}
+table.form td{border-bottom:1px solid #1E413B;padding:10px 4px;vertical-align:top}
+table.form td:first-child{color:var(--soft);width:44%}
 .unsure{color:var(--warn);font-size:13px;font-weight:700}
-.foot{color:var(--soft);font-size:13px;text-align:center;margin-top:24px;line-height:1.6}
-.demo{background:#fff3cd;color:#7a5a00;text-align:center;font-size:14px;padding:6px;width:100%}
-.orig{direction:auto;unicode-bidi:plaintext;font-size:16px;white-space:pre-wrap;color:#33413d}
-@media print{header,.noprint,.foot,.demo{display:none!important}body{background:#fff}.card{border:0}}
+.item{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.item>.btn{flex:1 1 100%}
+.item .ic{width:44px;height:44px;border-radius:12px;background:var(--amber);display:grid;place-items:center;flex:none;color:var(--gold)}
+.item .ic svg{width:22px;height:22px}
+.item .t{flex:1;min-width:0}.item .t b{display:block;font-size:15px}.item .t span{font-size:13px;color:var(--soft)}
+.item .w{font-size:13px;font-weight:800;color:var(--gold);text-align:end}
+.sec{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.6px;margin:16px 0 4px}
+.reminder{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:14px;margin-top:14px}
+.reminder .ic{width:38px;height:38px;border-radius:12px;background:var(--amber);display:grid;place-items:center;flex:none}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0A1B18;border-top:1px solid #1E413B;padding:8px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#8FA9A2;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:6px 2px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--gold)}
+.half{border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:250px}
+.half.them{background:var(--card);transform:rotate(180deg)}
+.half.me{background:var(--card2);border:1px solid #E8C48A55}
+.half .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.half select{background:#0E2622;color:var(--gold);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:15px;font-weight:700}
+.half .say{font-size:21px;line-height:1.5;font-weight:600;unicode-bidi:plaintext;flex:1}
+.half .orig{font-size:14px;color:var(--soft);unicode-bidi:plaintext}
+.half .mic{width:84px;height:84px;margin:0 auto}
+.half .mic svg{width:36px;height:36px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px;margin:10px 0;text-align:center}.divider i{flex:1;height:1px;background:var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 8px;font-size:18px;font-weight:700;text-align:center}
+.pick small{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-top:3px}
+.pick.sel{border-color:var(--gold);background:#2A2516}
+.chat{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #1E413B;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:start}
+.chat .ic{width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--gold)}
+.chat .t{flex:1;min-width:0}.chat .t b{display:block;font-size:15px}.chat .t span{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo{background:#3A2A12;color:var(--gold);text-align:center;font-size:13px;padding:5px}
+.orig-text{white-space:pre-wrap;unicode-bidi:plaintext;font-size:15px;color:#C8D8D3}
+.foot{font-size:13px;color:var(--soft);text-align:center;margin-top:18px;line-height:1.6}
+@media print{nav,.top,.noprint,.demo{display:none!important}body,html{background:#fff;color:#000}.card{background:#fff;border:0}table.form td{color:#000}}
 </style>
 </head>
 <body>
+<div id="app">
 <div id="demoBar" class="demo" hidden>DEMO · sample data / بيانات تجريبية</div>
-<header>
-  <div class="brand"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#0f5c4d" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></div><span>Sawt · صوت</span></div>
-  <button id="btnSettings" class="noprint" hidden></button>
-</header>
-
+<div class="top noprint">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E8C48A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span>Sawt <b>صوت</b></span></div>
+  <button class="pill" id="btnSettings"></button>
+</div>
 <main>
-<!-- 1. Langue -->
-<section id="sLang" class="screen">
+
+<!-- Réglages : langue, façon de parler, voix -->
+<section id="sSetup" class="screen">
   <h1>اختر لغتك · Choose your language</h1>
-  <div class="grid" id="langGrid"></div>
-</section>
-
-<!-- 2. Voix -->
-<section id="sVoice" class="screen">
-  <h1 data-t="chooseVoice"></h1>
-  <div class="grid">
-    <button class="pick" data-voice="f"><span style="font-size:34px">👩</span><br><span data-t="female"></span></button>
-    <button class="pick" data-voice="m"><span style="font-size:34px">👨</span><br><span data-t="male"></span></button>
+  <div class="grid2" id="langGrid"></div>
+  <div id="styleBox" hidden>
+    <h2 data-t="style"></h2>
+    <div class="grid2">
+      <button class="pick" data-style="official" data-t="official"></button>
+      <button class="pick" data-style="dialect" data-t="dialect"></button>
+    </div>
+    <div id="dialBox" hidden>
+      <h2 data-t="dialectWhich"></h2>
+      <div class="grid2" id="dialGrid"></div>
+    </div>
+    <h2 data-t="chooseVoice"></h2>
+    <div class="grid2">
+      <button class="pick" data-voice="f" data-t="female"></button>
+      <button class="pick" data-voice="m" data-t="male"></button>
+    </div>
+    <button class="btn gold" style="width:100%;margin-top:16px" id="btnStart" data-t="start"></button>
   </div>
-  <button class="big primary" id="btnVoiceOk" data-t="start"></button>
 </section>
 
-<!-- 3. Accueil -->
+<!-- Accueil -->
 <section id="sHome" class="screen">
-  <p class="lead" data-t="tagline"></p>
-  <button class="big primary camera" id="btnCam">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
-    <span data-t="takePhoto"></span>
-  </button>
-  <button class="big second" id="btnGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/></svg><span data-t="fromGallery"></span></button>
+  <p class="soft" style="margin:12px 0 0" data-t="hello"></p>
+  <h1 data-t="heroTitle"></h1>
+  <div class="orbwrap" id="orbWrap">
+    <div class="halo"></div><div class="ring"></div>
+    <button class="orb" id="orb" aria-label="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  </div>
+  <p class="center big" style="font-size:18px;margin:4px 0" id="orbLabel"></p>
+  <p class="center soft" style="margin:0 auto;max-width:300px;font-size:14px" id="orbHint"></p>
+  <div id="talkBox" hidden>
+    <div class="heard" id="heardHome"></div>
+    <div class="row">
+      <button class="btn ghost" id="btnHearBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+      <button class="btn ghost" id="btnCancelTalk" data-t="cancel"></button>
+      <button class="btn gold" id="btnSend" style="flex:2"><span data-t="send"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div class="card" id="replyCard" hidden><div class="v" id="replyText"></div></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn gold" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><span data-t="photo"></span></button>
+    <button class="btn ghost" id="btnGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/></svg><span data-t="gallery"></span></button>
+  </div>
   <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
   <input type="file" id="fileGal" accept="image/*" hidden>
-  <p class="foot"><span data-t="privacy"></span><br><span data-t="limits"></span></p>
+  <div id="nextReminder"></div>
+  <p class="foot"><span data-t="privacy"></span> <span data-t="limits"></span></p>
 </section>
 
-<!-- 4. Chargement -->
-<section id="sWork" class="screen center">
-  <div class="spin"></div>
-  <p class="q" id="workMsg"></p>
-</section>
+<!-- Chargement -->
+<section id="sWork" class="screen center"><div class="spin"></div><p class="big" id="workMsg"></p></section>
 
-<!-- 5. Résultat -->
+<!-- Résultat du papier -->
 <section id="sResult" class="screen">
-  <span class="tag" id="rType"></span>
-  <div class="card"><div class="txt" id="rExpl"></div></div>
-  <div class="card" id="cTodo"><h2 data-t="todoLbl"></h2><div class="txt" id="rTodo"></div></div>
-  <div class="card" id="cDeadline"><h2 data-t="deadlineLbl"></h2><div class="txt" id="rDeadline"></div></div>
-  <div class="card warn" id="cWarn"><h2 data-t="warnLbl"></h2><div class="txt" id="rWarn"></div></div>
-  <div class="row noprint">
-    <button class="mini second" id="btnRepeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="repeat"></span></button>
-    <button class="mini second" id="btnOrig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg><span data-t="readOriginal"></span></button>
+  <h2><span class="tag" id="rType"></span></h2>
+  <div class="card"><div class="v" id="rExpl"></div></div>
+  <div class="grid2">
+    <div class="card" id="cTodo" style="margin:0"><div class="k" data-t="todoLbl"></div><div class="v" style="font-size:16px" id="rTodo"></div></div>
+    <div class="card amber" id="cDeadline" style="margin:0"><div class="k" data-t="deadlineLbl"></div><div class="v big" id="rDeadline"></div></div>
   </div>
-  <div class="card" id="cOrig" hidden><div class="orig" id="rOrig"></div></div>
-  <button class="big primary noprint" id="btnFill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="fillForm"></span></button>
-  <button class="big quiet noprint" data-act="new" data-t="newDoc"></button>
+  <div class="card" id="cSteps"><div class="k" data-t="howToFix"></div><ol id="rSteps" style="margin:0;padding-inline-start:22px;font-size:16px;line-height:1.55"></ol>
+    <a class="btn ghost" id="btnOfficial" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none"></a>
+    <p class="soft" style="font-size:13px;margin:10px 0 0" data-t="futureNote"></p></div>
+  <div class="card warn" id="cWarn"><div class="k" data-t="warnLbl"></div><div class="v" style="font-size:16px" id="rWarn"></div></div>
+  <div class="row noprint">
+    <button class="btn ghost" id="btnRepeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="repeat"></span></button>
+    <button class="btn ghost" id="btnOrig" data-t="readOriginal"></button>
+  </div>
+  <div class="card" id="cOrig" hidden><div class="orig-text" id="rOrig"></div></div>
+  <button class="btn gold noprint" style="width:100%;margin-top:12px" id="btnFill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="fillForm"></span></button>
+  <p class="center soft" style="font-size:14px" id="savedNote"></p>
 </section>
 
-<!-- 6. Question -->
+<!-- Question du formulaire -->
 <section id="sAsk" class="screen center">
-  <div class="qlabel" id="aCount"></div>
+  <div class="soft" id="aCount" style="margin-top:12px"></div>
   <div class="progress"><i id="aBar"></i></div>
-  <div class="q" id="aQ"></div>
-  <div class="qlabel" id="aLabel"></div>
-  <div id="aChoices" class="grid" style="margin:12px 0"></div>
-  <button class="mic" id="btnMic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <div class="qlabel" id="aHint"></div>
+  <div class="big" id="aQ"></div>
+  <div class="soft" id="aLabel" style="font-size:14px;margin-top:4px"></div>
+  <div id="aChoices" class="grid2" style="margin:12px 0"></div>
+  <button class="mic" id="btnMic" aria-label="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <div class="soft" id="aHint" style="font-size:14px"></div>
   <div class="heard" id="aHeard"></div>
   <input class="type" id="aType" autocomplete="off">
   <div class="row" style="margin-top:12px">
-    <button class="mini second" id="btnRepeatQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-t="repeat"></span></button>
-    <button class="mini primary" id="btnNext"><span data-t="next"></span></button>
+    <button class="btn ghost" id="btnRepeatQ" data-t="repeat"></button>
+    <button class="btn gold" id="btnNext" data-t="next"></button>
   </div>
-  <button class="big quiet" id="btnSkip" data-t="skip"></button>
+  <button class="btn quiet" style="width:100%" id="btnSkip" data-t="skip"></button>
+  <button class="btn" style="width:100%;background:#5A1E14;color:#FFD9C9;margin-top:6px" id="btnStop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span data-t="stopBtn"></span></button>
 </section>
 
-<!-- 7. Relecture -->
+<!-- Relecture -->
 <section id="sReview" class="screen">
   <h1 data-t="allRight"></h1>
-  <div class="card"><h2 id="fTitle"></h2><table class="form" id="fTable"></table></div>
-  <button class="big primary noprint" id="btnConfirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5 9-10"/></svg><span data-t="confirmAll"></span></button>
-  <div class="row noprint">
-    <button class="mini second" id="btnRead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-t="repeat"></span></button>
-    <button class="mini second" id="btnFix"><span data-t="fix"></span></button>
+  <div class="card"><div class="k" id="fTitle"></div><table class="form" id="fTable"></table></div>
+  <button class="btn gold noprint" style="width:100%" id="btnConfirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5 9-10"/></svg><span data-t="confirmAll"></span></button>
+  <div class="row noprint" style="margin-top:10px">
+    <button class="btn ghost" id="btnRead" data-t="repeat"></button>
+    <button class="btn ghost" id="btnFix" data-t="fix"></button>
   </div>
 </section>
 
-<!-- 8. Prêt -->
+<!-- Prêt -->
 <section id="sDone" class="screen">
-  <div class="card" style="border-color:#bfe3cc;background:#f0faf3"><div class="txt" data-t="done"></div></div>
-  <div class="card"><h2 id="dTitle"></h2><table class="form" id="dTable"></table></div>
-  <button class="big second noprint" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span data-t="print"></span></button>
-  <button class="big quiet noprint" data-act="new" data-t="newDoc"></button>
+  <div class="card" style="background:#14392F"><div class="v" data-t="done"></div></div>
+  <div class="card"><div class="k" id="dTitle"></div><table class="form" id="dTable"></table></div>
+  <button class="btn ghost noprint" style="width:100%" onclick="window.print()" data-t="print"></button>
+</section>
+
+<!-- Interprète -->
+<section id="sInterp" class="screen">
+  <div class="half them">
+    <div class="hd"><select id="langThem" aria-label="language"></select><button class="mic" id="micThem" aria-label="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="say" id="sayThem"></div><div class="orig" id="origThem"></div>
+  </div>
+  <div class="divider"><i></i><span data-t="interpHint"></span><i></i></div>
+  <div class="half me">
+    <div class="hd"><select id="langMe" aria-label="language"></select><span class="soft" id="statusMe" style="font-size:13px"></span></div>
+    <div class="say" id="sayMe"></div><div class="orig" id="origMe"></div>
+    <button class="mic" id="micMe" aria-label="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  </div>
+</section>
+
+<!-- Mes papiers -->
+<section id="sPapers" class="screen">
+  <h1 data-t="tabPapers"></h1>
+  <p class="soft" data-t="papersIntro"></p>
+  <div id="papersList"></div>
+</section>
+
+<!-- Discussions -->
+<section id="sChats" class="screen">
+  <h1 data-t="tabChats"></h1>
+  <div id="chatsList"></div>
+  <div class="card" id="chatDetail" hidden><div class="k" id="cdTitle"></div><div class="v" id="cdText" style="white-space:pre-wrap"></div></div>
 </section>
 
 <!-- Erreur -->
-<section id="sErr" class="screen center">
-  <p class="q" id="errMsg" style="margin-top:40px"></p>
-  <button class="big primary" data-act="new" data-t="tryAgain"></button>
-</section>
+<section id="sErr" class="screen center"><p class="big" id="errMsg" style="margin-top:50px"></p><button class="btn gold" style="width:100%" data-go="sHome" data-t="tryAgain"></button></section>
 </main>
+
+<nav class="noprint" id="nav">
+  <button data-go="sHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span data-t="tabHome"></span></button>
+  <button data-go="sPapers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span data-t="tabPapers"></span></button>
+  <button data-go="sInterp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h9v7H8l-4 3zM11 14h9v-7"/><path d="M20 7v8l-3-2"/></svg><span data-t="tabInterp"></span></button>
+  <button data-go="sChats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg><span data-t="tabChats"></span></button>
+</nav>
+</div>
 
 <script>
 "use strict";
-/* ---------- Langues ---------- */
 const LANGS = [
   {c:"ar", name:"العربية", sub:"Arabic", rec:"ar-AE", tts:"ar", rtl:true},
   {c:"en", name:"English", sub:"إنجليزي", rec:"en-US", tts:"en"},
@@ -179,7 +270,10 @@ const LANGS = [
   {c:"fr", name:"Français", sub:"French", rec:"fr-FR", tts:"fr"},
   {c:"es", name:"Español", sub:"Spanish", rec:"es-ES", tts:"es"},
 ];
-
+const DIALS = [
+  {c:"gulf", name:"خليجي / إماراتي", rec:"ar-AE"}, {c:"egy", name:"مصري", rec:"ar-EG"}, {c:"lev", name:"شامي", rec:"ar-LB"},
+  {c:"magh", name:"مغاربي / دارجة", rec:"ar-DZ"}, {c:"sud", name:"سوداني", rec:"ar-SD"}, {c:"irq", name:"عراقي", rec:"ar-IQ"},
+];
 const T = {
  ar:{chooseVoice:"أي صوت تفضّل؟",female:"صوت امرأة",male:"صوت رجل",start:"ابدأ",tagline:"صوّر الورقة، وأنا أقرؤها وأشرحها وأساعدك في تعبئتها.",takePhoto:"صوّر الورقة",fromGallery:"اختر صورة",working:"أقرأ الورقة الآن…",repeat:"أعِد",readOriginal:"النص الأصلي",fillForm:"عبّئ الاستمارة معي",newDoc:"ورقة جديدة",tapMic:"اضغط وتكلّم",listening:"أسمعك الآن…",typeHere:"أو اكتب هنا",next:"التالي",skip:"تخطَّ هذا السؤال",heardIs:"فهمت:",checking:"أراجع إجاباتك…",allRight:"هل كل شيء صحيح؟",confirmAll:"نعم، كله صحيح",fix:"تصحيح",done:"جاهز! اعرض هذه الشاشة في المكتب أو اطبعها. أنت من يرسل ويوقّع.",print:"طباعة / PDF",errBusy:"عليّ ضغط كبير الآن. حاول بعد دقيقة.",errGen:"لم أنجح هذه المرة. حاول مرة أخرى.",tryAgain:"حاول مرة أخرى",deadlineLbl:"آخر موعد",todoLbl:"ما عليك فعله",warnLbl:"انتبه",unsure:"تحقّق من هذا",privacy:"صورتك لا تُحفظ.",limits:"صوت لا يدفع ولا يوقّع ولا يرسل شيئًا مكانك.",qOf:"سؤال {n} من {t}",noMic:"الميكروفون لا يعمل هنا. اكتب إجابتك.",settings:"اللغة والصوت",noForm:"لا توجد استمارة لتعبئتها في هذه الورقة.",askOk:"هل هذا صحيح؟"},
  en:{chooseVoice:"Which voice do you prefer?",female:"Woman's voice",male:"Man's voice",start:"Start",tagline:"Take a photo of the paper. I will read it, explain it and help you fill it.",takePhoto:"Take a photo of the paper",fromGallery:"Choose a photo",working:"I am reading your paper…",repeat:"Repeat",readOriginal:"Original text",fillForm:"Fill the form with me",newDoc:"New paper",tapMic:"Tap and speak",listening:"I am listening…",typeHere:"Or type here",next:"Next",skip:"Skip this question",heardIs:"I understood:",checking:"I am checking your answers…",allRight:"Is everything correct?",confirmAll:"Yes, all correct",fix:"Correct",done:"Ready! Show this screen at the counter or print it. You send and sign, not me.",print:"Print / PDF",errBusy:"I am very busy right now. Try again in one minute.",errGen:"It did not work this time. Try again.",tryAgain:"Try again",deadlineLbl:"Deadline",todoLbl:"What to do",warnLbl:"Be careful",unsure:"please check",privacy:"Your photo is not kept.",limits:"Sawt never pays, signs or sends anything for you.",qOf:"Question {n} of {t}",noMic:"The microphone does not work here. Type your answer.",settings:"Language & voice",noForm:"There is no form to fill on this paper.",askOk:"Is this correct?"},
@@ -190,130 +284,220 @@ const T = {
  ml:{chooseVoice:"ഏത് ശബ്ദം വേണം?",female:"സ്ത്രീ ശബ്ദം",male:"പുരുഷ ശബ്ദം",start:"തുടങ്ങാം",tagline:"കടലാസിന്റെ ഫോട്ടോ എടുക്കൂ. ഞാൻ വായിച്ച്, വിശദീകരിച്ച്, പൂരിപ്പിക്കാൻ സഹായിക്കാം.",takePhoto:"കടലാസിന്റെ ഫോട്ടോ എടുക്കൂ",fromGallery:"ഫോട്ടോ തിരഞ്ഞെടുക്കൂ",working:"ഞാൻ നിങ്ങളുടെ കടലാസ് വായിക്കുന്നു…",repeat:"വീണ്ടും കേൾക്കാം",readOriginal:"യഥാർത്ഥ എഴുത്ത്",fillForm:"എന്റെ കൂടെ ഫോം പൂരിപ്പിക്കാം",newDoc:"പുതിയ കടലാസ്",tapMic:"അമർത്തി സംസാരിക്കൂ",listening:"ഞാൻ കേൾക്കുന്നു…",typeHere:"അല്ലെങ്കിൽ ഇവിടെ എഴുതൂ",next:"അടുത്തത്",skip:"ഈ ചോദ്യം ഒഴിവാക്കൂ",heardIs:"ഞാൻ മനസ്സിലാക്കിയത്:",checking:"നിങ്ങളുടെ ഉത്തരങ്ങൾ പരിശോധിക്കുന്നു…",allRight:"എല്ലാം ശരിയാണോ?",confirmAll:"അതെ, എല്ലാം ശരി",fix:"തിരുത്താം",done:"തയ്യാർ! ഈ സ്ക്രീൻ കൗണ്ടറിൽ കാണിക്കൂ അല്ലെങ്കിൽ പ്രിന്റ് ചെയ്യൂ. അയക്കുന്നതും ഒപ്പിടുന്നതും നിങ്ങളാണ്.",print:"പ്രിന്റ് / PDF",errBusy:"ഇപ്പോൾ തിരക്കാണ്. ഒരു മിനിറ്റ് കഴിഞ്ഞ് ശ്രമിക്കൂ.",errGen:"ഇത്തവണ നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ.",tryAgain:"വീണ്ടും ശ്രമിക്കൂ",deadlineLbl:"അവസാന തീയതി",todoLbl:"ചെയ്യേണ്ടത്",warnLbl:"ശ്രദ്ധിക്കൂ",unsure:"പരിശോധിക്കൂ",privacy:"നിങ്ങളുടെ ഫോട്ടോ സൂക്ഷിക്കുന്നില്ല.",limits:"Sawt നിങ്ങൾക്ക് പകരം പണം അടയ്ക്കുകയോ ഒപ്പിടുകയോ ഒന്നും അയക്കുകയോ ഇല്ല.",qOf:"ചോദ്യം {n} / {t}",noMic:"ഇവിടെ മൈക്ക് പ്രവർത്തിക്കുന്നില്ല. ഉത്തരം എഴുതൂ.",settings:"ഭാഷയും ശബ്ദവും",noForm:"ഈ കടലാസിൽ പൂരിപ്പിക്കാൻ ഫോം ഇല്ല.",askOk:"ഇത് ശരിയാണോ?"},
  bn:{chooseVoice:"কোন কণ্ঠ চান?",female:"মহিলার কণ্ঠ",male:"পুরুষের কণ্ঠ",start:"শুরু করুন",tagline:"কাগজের ছবি তুলুন। আমি পড়ব, বুঝিয়ে বলব আর পূরণ করতে সাহায্য করব।",takePhoto:"কাগজের ছবি তুলুন",fromGallery:"ছবি বেছে নিন",working:"আমি আপনার কাগজ পড়ছি…",repeat:"আবার শুনুন",readOriginal:"আসল লেখা",fillForm:"আমার সাথে ফর্ম পূরণ করুন",newDoc:"নতুন কাগজ",tapMic:"চাপুন আর বলুন",listening:"আমি শুনছি…",typeHere:"অথবা এখানে লিখুন",next:"পরের",skip:"এই প্রশ্ন বাদ দিন",heardIs:"আমি বুঝেছি:",checking:"আপনার উত্তর দেখছি…",allRight:"সব ঠিক আছে?",confirmAll:"হ্যাঁ, সব ঠিক",fix:"ঠিক করুন",done:"তৈরি! এই স্ক্রিন কাউন্টারে দেখান বা প্রিন্ট করুন। পাঠানো আর সই আপনিই করবেন।",print:"প্রিন্ট / PDF",errBusy:"এখন খুব ভিড়। এক মিনিট পরে আবার চেষ্টা করুন।",errGen:"এবার হলো না। আবার চেষ্টা করুন।",tryAgain:"আবার চেষ্টা করুন",deadlineLbl:"শেষ তারিখ",todoLbl:"কী করতে হবে",warnLbl:"সাবধান",unsure:"দেখে নিন",privacy:"আপনার ছবি রাখা হয় না।",limits:"Sawt আপনার হয়ে কখনো টাকা দেয় না, সই করে না, কিছু পাঠায় না।",qOf:"প্রশ্ন {n} / {t}",noMic:"এখানে মাইক কাজ করছে না। উত্তর লিখুন।",settings:"ভাষা ও কণ্ঠ",noForm:"এই কাগজে পূরণ করার মতো কোনো ফর্ম নেই।",askOk:"এটা কি ঠিক?"},
 };
+const T2 = {
+ ar:{hello:"أهلًا",heroTitle:"كلّمني. أقرأ، أشرح، وأساعدك.",tapOnce:"اضغط مرة وتكلّم",tapHint:"لا داعي للضغط المستمر. اضغط مرة أخرى عندما تنتهي.",send:"إرسال",cancel:"إلغاء",tabHome:"صوت",tabPapers:"أوراقي",tabInterp:"مترجم",tabChats:"المحادثات",photo:"صوّر الورقة",gallery:"الصور",noPapers:"لا توجد أوراق بعد. صوّر ورقة وسأتذكّر مواعيدها.",daysLeft:"باقي {n} يوم",today:"اليوم",late:"متأخر",markDone:"تمّ",soon:"قريبًا",settled:"تمّت",share:"أرسل ملخصًا لشخص أثق به",papersIntro:"أراقب مواعيدك وأذكّرك بالصوت.",noChats:"لا توجد محادثات بعد.",interpHint:"كلٌّ يضغط مرة على زرّه ويتكلم، وصوت يترجم.",translating:"أترجم…",style:"طريقة الكلام",official:"اللغة الرسمية",dialect:"اللهجة",dialectWhich:"أي لهجة؟",heardSay:"اسمع ما فهمت",saved:"حفظتُ هذه الورقة في أوراقي.",remind:"تذكير",thinking:"أفكّر…"},
+ en:{hello:"Hello",heroTitle:"Talk to me. I read, explain and help.",tapOnce:"Tap once and speak",tapHint:"No need to hold. Tap again when you finish.",send:"Send",cancel:"Cancel",tabHome:"Sawt",tabPapers:"My papers",tabInterp:"Interpreter",tabChats:"Chats",photo:"Photo of the paper",gallery:"Gallery",noPapers:"No papers yet. Take a photo and I will remember the dates.",daysLeft:"{n} days left",today:"Today",late:"Late",markDone:"Done",soon:"Coming up",settled:"Settled",share:"Send a summary to someone I trust",papersIntro:"I watch your dates and remind you by voice.",noChats:"No chats yet.",interpHint:"Each person taps their button once and speaks. Sawt translates.",translating:"Translating…",style:"How I speak",official:"Official language",dialect:"Dialect",dialectWhich:"Which dialect?",heardSay:"Hear what I understood",saved:"I saved this paper in My papers.",remind:"Reminder",thinking:"Thinking…"},
+ fr:{hello:"Bonjour",heroTitle:"Parle-moi. Je lis, j'explique, je t'aide.",tapOnce:"Touche une fois et parle",tapHint:"Pas besoin de rester appuyé. Touche encore quand tu as fini.",send:"Envoyer",cancel:"Annuler",tabHome:"Sawt",tabPapers:"Mes papiers",tabInterp:"Interprète",tabChats:"Discussions",photo:"Photo du papier",gallery:"Galerie",noPapers:"Pas encore de papiers. Prends une photo et je retiendrai les dates.",daysLeft:"reste {n} jours",today:"Aujourd'hui",late:"En retard",markDone:"Réglé",soon:"Bientôt",settled:"Réglés",share:"Envoyer un résumé à un proche de confiance",papersIntro:"Je surveille tes dates et je te préviens à la voix.",noChats:"Pas encore de discussions.",interpHint:"Chacun touche une fois son bouton et parle. Sawt traduit.",translating:"Je traduis…",style:"Façon de parler",official:"Langue officielle",dialect:"Dialecte",dialectWhich:"Quel dialecte ?",heardSay:"Écouter ce que j'ai compris",saved:"J'ai rangé ce papier dans Mes papiers.",remind:"Rappel",thinking:"Je réfléchis…"},
+ es:{hello:"Hola",heroTitle:"Háblame. Leo, explico y te ayudo.",tapOnce:"Toca una vez y habla",tapHint:"No hace falta mantener. Toca otra vez al terminar.",send:"Enviar",cancel:"Cancelar",tabHome:"Sawt",tabPapers:"Mis papeles",tabInterp:"Intérprete",tabChats:"Charlas",photo:"Foto del papel",gallery:"Galería",noPapers:"Aún no hay papeles. Haz una foto y recordaré las fechas.",daysLeft:"quedan {n} días",today:"Hoy",late:"Atrasado",markDone:"Hecho",soon:"Próximos",settled:"Resueltos",share:"Enviar un resumen a alguien de confianza",papersIntro:"Vigilo tus fechas y te aviso con la voz.",noChats:"Aún no hay charlas.",interpHint:"Cada uno toca su botón una vez y habla. Sawt traduce.",translating:"Traduciendo…",style:"Cómo hablo",official:"Idioma oficial",dialect:"Dialecto",dialectWhich:"¿Qué dialecto?",heardSay:"Escuchar lo que entendí",saved:"He guardado este papel en Mis papeles.",remind:"Recordatorio",thinking:"Pensando…"},
+ hi:{hello:"नमस्ते",heroTitle:"मुझसे बात करें। मैं पढ़ता, समझाता और मदद करता हूँ।",tapOnce:"एक बार दबाएँ और बोलें",tapHint:"दबाए रखने की ज़रूरत नहीं। खत्म होने पर फिर दबाएँ।",send:"भेजें",cancel:"रद्द करें",tabHome:"Sawt",tabPapers:"मेरे कागज़",tabInterp:"दुभाषिया",tabChats:"बातचीत",photo:"कागज़ की फ़ोटो",gallery:"गैलरी",noPapers:"अभी कोई कागज़ नहीं। फ़ोटो लें, मैं तारीखें याद रखूँगा।",daysLeft:"{n} दिन बाकी",today:"आज",late:"देर हो गई",markDone:"हो गया",soon:"आने वाले",settled:"पूरे हुए",share:"किसी भरोसेमंद को सारांश भेजें",papersIntro:"मैं आपकी तारीखें देखता हूँ और आवाज़ से याद दिलाता हूँ।",noChats:"अभी कोई बातचीत नहीं।",interpHint:"हर व्यक्ति एक बार अपना बटन दबाए और बोले। Sawt अनुवाद करता है।",translating:"अनुवाद हो रहा है…",style:"बोलने का तरीका",official:"सरकारी भाषा",dialect:"बोलचाल",dialectWhich:"कौन-सी बोली?",heardSay:"सुनें मैंने क्या समझा",saved:"मैंने यह कागज़ 'मेरे कागज़' में रख दिया।",remind:"याद दिलाना",thinking:"सोच रहा हूँ…"},
+ ur:{hello:"السلام علیکم",heroTitle:"مجھ سے بات کریں۔ میں پڑھتا، سمجھاتا اور مدد کرتا ہوں۔",tapOnce:"ایک بار دبائیں اور بولیں",tapHint:"دبائے رکھنے کی ضرورت نہیں۔ ختم ہونے پر دوبارہ دبائیں۔",send:"بھیجیں",cancel:"منسوخ",tabHome:"Sawt",tabPapers:"میرے کاغذات",tabInterp:"ترجمان",tabChats:"گفتگو",photo:"کاغذ کی تصویر",gallery:"گیلری",noPapers:"ابھی کوئی کاغذ نہیں۔ تصویر لیں، میں تاریخیں یاد رکھوں گا۔",daysLeft:"{n} دن باقی",today:"آج",late:"دیر",markDone:"ہو گیا",soon:"آنے والے",settled:"مکمل",share:"کسی بھروسے والے کو خلاصہ بھیجیں",papersIntro:"میں آپ کی تاریخوں پر نظر رکھتا ہوں اور آواز سے یاد دلاتا ہوں۔",noChats:"ابھی کوئی گفتگو نہیں۔",interpHint:"ہر شخص ایک بار اپنا بٹن دبائے اور بولے۔ Sawt ترجمہ کرتا ہے۔",translating:"ترجمہ ہو رہا ہے…",style:"بولنے کا انداز",official:"سرکاری زبان",dialect:"بول چال",dialectWhich:"کون سی بولی؟",heardSay:"سنیں میں نے کیا سمجھا",saved:"میں نے یہ کاغذ 'میرے کاغذات' میں رکھ دیا۔",remind:"یاددہانی",thinking:"سوچ رہا ہوں…"},
+ ml:{hello:"നമസ്കാരം",heroTitle:"എന്നോട് സംസാരിക്കൂ. ഞാൻ വായിച്ച്, വിശദീകരിച്ച്, സഹായിക്കാം.",tapOnce:"ഒരിക്കൽ തൊട്ട് സംസാരിക്കൂ",tapHint:"അമർത്തിപ്പിടിക്കേണ്ട. തീർന്നാൽ വീണ്ടും തൊടൂ.",send:"അയക്കൂ",cancel:"റദ്ദാക്കൂ",tabHome:"Sawt",tabPapers:"എന്റെ കടലാസുകൾ",tabInterp:"പരിഭാഷകൻ",tabChats:"സംഭാഷണങ്ങൾ",photo:"കടലാസിന്റെ ഫോട്ടോ",gallery:"ഗാലറി",noPapers:"ഇതുവരെ കടലാസുകളില്ല. ഫോട്ടോ എടുക്കൂ, ഞാൻ തീയതികൾ ഓർക്കാം.",daysLeft:"{n} ദിവസം ബാക്കി",today:"ഇന്ന്",late:"വൈകി",markDone:"കഴിഞ്ഞു",soon:"വരാനുള്ളവ",settled:"തീർന്നവ",share:"വിശ്വസ്തനായ ഒരാൾക്ക് ചുരുക്കം അയക്കൂ",papersIntro:"ഞാൻ നിങ്ങളുടെ തീയതികൾ നോക്കി ശബ്ദത്തിൽ ഓർമ്മിപ്പിക്കും.",noChats:"ഇതുവരെ സംഭാഷണങ്ങളില്ല.",interpHint:"ഓരോരുത്തരും അവരുടെ ബട്ടൺ ഒരിക്കൽ തൊട്ട് സംസാരിക്കുക. Sawt പരിഭാഷപ്പെടുത്തും.",translating:"പരിഭാഷപ്പെടുത്തുന്നു…",style:"സംസാര രീതി",official:"ഔദ്യോഗിക ഭാഷ",dialect:"നാട്ടുഭാഷ",dialectWhich:"ഏത് ഭാഷാഭേദം?",heardSay:"ഞാൻ മനസ്സിലാക്കിയത് കേൾക്കൂ",saved:"ഈ കടലാസ് 'എന്റെ കടലാസുകളിൽ' സൂക്ഷിച്ചു.",remind:"ഓർമ്മപ്പെടുത്തൽ",thinking:"ആലോചിക്കുന്നു…"},
+ bn:{hello:"নমস্কার",heroTitle:"আমার সাথে কথা বলুন। আমি পড়ি, বুঝিয়ে বলি, সাহায্য করি।",tapOnce:"একবার চাপুন আর বলুন",tapHint:"চেপে ধরে রাখতে হবে না। শেষ হলে আবার চাপুন।",send:"পাঠান",cancel:"বাতিল",tabHome:"Sawt",tabPapers:"আমার কাগজ",tabInterp:"দোভাষী",tabChats:"কথোপকথন",photo:"কাগজের ছবি",gallery:"গ্যালারি",noPapers:"এখনো কোনো কাগজ নেই। ছবি তুলুন, আমি তারিখ মনে রাখব।",daysLeft:"আর {n} দিন",today:"আজ",late:"দেরি",markDone:"হয়ে গেছে",soon:"আসছে",settled:"শেষ",share:"বিশ্বস্ত কাউকে সারাংশ পাঠান",papersIntro:"আমি আপনার তারিখগুলো দেখি আর কণ্ঠে মনে করিয়ে দিই।",noChats:"এখনো কোনো কথোপকথন নেই।",interpHint:"প্রত্যেকে একবার নিজের বোতাম চাপুন আর বলুন। Sawt অনুবাদ করবে।",translating:"অনুবাদ করছি…",style:"বলার ধরন",official:"সরকারি ভাষা",dialect:"আঞ্চলিক ভাষা",dialectWhich:"কোন উপভাষা?",heardSay:"আমি কী বুঝেছি শুনুন",saved:"এই কাগজটি 'আমার কাগজে' রেখেছি।",remind:"মনে করানো",thinking:"ভাবছি…"},
+};
+for (const k in T2) T[k] = Object.assign(T[k] || {}, T2[k]);
+const T3 = {"ar": {"howToFix": "كيف تحلّها", "openOfficial": "افتح الموقع الرسمي: ", "futureNote": "قريبًا، باتفاق مع الجهات الرسمية، سيفتح صوت التطبيق ويحضّر كل شيء، وأنت تتحقق قبل التأكيد.", "stopBtn": "توقّف", "noted": "سجّلت: ", "prefilled": "عندي هذه المعلومات من قبل، سأكتبها: ", "stopped": "حسنًا، توقفت. هذا ما كتبته حتى الآن."}, "en": {"howToFix": "How to solve it", "openOfficial": "Open the official site: ", "futureNote": "Soon, with official agreements, Sawt will open the app and prepare everything. You check before you confirm.", "stopBtn": "Stop", "noted": "I wrote: ", "prefilled": "I already know this, I am filling it in: ", "stopped": "OK, I stopped. Here is what I filled so far."}, "fr": {"howToFix": "Comment régler", "openOfficial": "Ouvrir le site officiel : ", "futureNote": "Bientôt, avec l'accord des autorités, Sawt ouvrira l'application et préparera tout. Tu vérifieras avant de valider.", "stopBtn": "Arrêter", "noted": "J'ai noté : ", "prefilled": "Je connais déjà ces informations, je les remplis : ", "stopped": "D'accord, j'arrête. Voici ce que j'ai rempli."}, "es": {"howToFix": "Cómo resolverlo", "openOfficial": "Abrir la web oficial: ", "futureNote": "Pronto, con acuerdos oficiales, Sawt abrirá la aplicación y lo preparará todo. Tú revisas antes de confirmar.", "stopBtn": "Parar", "noted": "He anotado: ", "prefilled": "Ya conozco estos datos, los relleno: ", "stopped": "Vale, paro. Esto es lo que he rellenado."}, "hi": {"howToFix": "इसे कैसे सुलझाएँ", "openOfficial": "आधिकारिक साइट खोलें: ", "futureNote": "जल्द ही, सरकारी समझौते से, Sawt ऐप खोलकर सब तैयार करेगा। पुष्टि से पहले आप जाँचेंगे।", "stopBtn": "रुकें", "noted": "मैंने लिखा: ", "prefilled": "यह जानकारी मेरे पास पहले से है, मैं भर रहा हूँ: ", "stopped": "ठीक है, मैं रुक गया। अब तक इतना भरा है।"}, "ur": {"howToFix": "اسے کیسے حل کریں", "openOfficial": "سرکاری ویب سائٹ کھولیں: ", "futureNote": "جلد ہی، سرکاری معاہدے سے، Sawt ایپ کھول کر سب تیار کرے گا۔ تصدیق سے پہلے آپ دیکھیں گے۔", "stopBtn": "رکیں", "noted": "میں نے لکھا: ", "prefilled": "یہ معلومات میرے پاس پہلے سے ہیں، میں بھر رہا ہوں: ", "stopped": "ٹھیک ہے، میں رک گیا۔ اب تک یہ بھرا ہے۔"}, "ml": {"howToFix": "ഇത് എങ്ങനെ പരിഹരിക്കാം", "openOfficial": "ഔദ്യോഗിക സൈറ്റ് തുറക്കൂ: ", "futureNote": "ഉടൻ, ഔദ്യോഗിക കരാറോടെ, Sawt ആപ്പ് തുറന്ന് എല്ലാം തയ്യാറാക്കും. സ്ഥിരീകരിക്കും മുമ്പ് നിങ്ങൾ പരിശോധിക്കും.", "stopBtn": "നിർത്തൂ", "noted": "ഞാൻ എഴുതി: ", "prefilled": "ഈ വിവരങ്ങൾ എന്റെ പക്കലുണ്ട്, ഞാൻ പൂരിപ്പിക്കുന്നു: ", "stopped": "ശരി, നിർത്തി. ഇതുവരെ പൂരിപ്പിച്ചത് ഇതാ."}, "bn": {"howToFix": "কীভাবে সমাধান করবেন", "openOfficial": "সরকারি সাইট খুলুন: ", "futureNote": "শিগগিরই, সরকারি চুক্তির মাধ্যমে, Sawt অ্যাপ খুলে সব প্রস্তুত করবে। নিশ্চিত করার আগে আপনি দেখে নেবেন।", "stopBtn": "থামুন", "noted": "আমি লিখেছি: ", "prefilled": "এই তথ্য আমার কাছে আছে, আমি পূরণ করছি: ", "stopped": "ঠিক আছে, থামলাম। এ পর্যন্ত যা পূরণ করেছি।"}};
+for (const k in T3) Object.assign(T[k], T3[k]);
+
+
 
 /* ---------- État ---------- */
 const DEMO = new URLSearchParams(location.search).has("demo");
-const S = { lang: null, voice: "f", doc: null, idx: 0, answers: [], final: null };
-try { const s = JSON.parse(localStorage.getItem("sawt") || "{}"); if (s.lang) S.lang = s.lang; if (s.voice) S.voice = s.voice; } catch (e) {}
-const save = () => { try { localStorage.setItem("sawt", JSON.stringify({ lang: S.lang, voice: S.voice })); } catch (e) {} };
+const S = { lang:null, voice:"f", style:"official", dialect:"gulf", doc:null, idx:0, answers:[], final:null, screen:"sHome" };
+const LS = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+             set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+Object.assign(S, LS.get("sawt", {}));
+const save = () => LS.set("sawt", { lang:S.lang, voice:S.voice, style:S.style, dialect:S.dialect });
 const $ = (id) => document.getElementById(id);
-const L = () => LANGS.find((l) => l.c === S.lang) || LANGS[1];
+const Lg = (c) => LANGS.find((l) => l.c === (c || S.lang)) || LANGS[1];
 const t = (k) => (T[S.lang] || T.en)[k] || T.en[k] || k;
+const recLang = (c) => (c || S.lang) === "ar" && S.style === "dialect" ? (DIALS.find(d => d.c === S.dialect) || DIALS[0]).rec : Lg(c).rec;
 
 function show(id) {
+  if (id !== S.screen) { stopListen(); }
+  S.screen = id;
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
-  $("btnSettings").hidden = !S.lang || id === "sLang" || id === "sVoice";
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === id || (b.dataset.go === "sHome" && ["sResult","sAsk","sReview","sDone","sWork","sErr"].includes(id))));
+  $("nav").style.display = id === "sSetup" ? "none" : "";
+  $("btnSettings").hidden = id === "sSetup";
+  if (id === "sPapers") renderPapers();
+  if (id === "sChats") renderChats();
+  if (id === "sHome") renderReminder();
+  if (id === "sInterp") initInterp();
   window.scrollTo(0, 0);
 }
 function applyLang() {
-  const l = L();
+  const l = Lg();
   document.documentElement.lang = l.c;
   document.documentElement.dir = l.rtl ? "rtl" : "ltr";
-  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
-  $("btnSettings").textContent = "⚙︎ " + t("settings");
+  document.querySelectorAll("[data-t]").forEach((el) => {
+    const span = el.querySelector(":scope > span[data-t]");
+    if (!span && !el.querySelector("svg")) el.textContent = t(el.dataset.t);
+    else if (el.tagName === "SPAN") el.textContent = t(el.dataset.t);
+  });
+  $("btnSettings").textContent = l.name + " · " + (S.voice === "m" ? "♂" : "♀");
   $("aType").placeholder = t("typeHere");
+  setOrb("idle");
 }
 
-/* ---------- Voix (parler) ---------- */
+/* ---------- Voix ---------- */
 let voices = [];
-function loadVoices() { voices = speechSynthesis ? speechSynthesis.getVoices() : []; }
+const loadVoices = () => { voices = "speechSynthesis" in window ? speechSynthesis.getVoices() : []; };
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-const FEM = /female|woman|zira|samantha|hoda|salma|zariyah|amira|laila|lekha|swara|tanishaa|kalpana|sobhana|tanvi|denise|amelie|hortense|helena|elvira|laura|monica|paulina|google.*(female)|-f-|#female/i;
-const MAL = /\bmale\b|\bman\b|david|mark|hamed|naayf|shakir|tarik|hemant|ravi|madhur|prabhat|henri|paul|claude|pablo|alvaro|jorge|-m-|#male/i;
-function pickVoice() {
-  const base = L().tts;
-  const list = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(base));
-  if (!list.length) return { v: null, pitch: S.voice === "m" ? 0.8 : 1.1 };
-  const want = S.voice === "m" ? MAL : FEM;
-  const avoid = S.voice === "m" ? FEM : MAL;
+const FEM = /female|woman|zira|samantha|hoda|salma|zariyah|amira|laila|lekha|swara|tanishaa|kalpana|sobhana|tanvi|denise|amelie|hortense|helena|elvira|laura|monica|paulina|#female|-f-/i;
+const MAL = /\bmale\b|\bman\b|david|mark|hamed|naayf|shakir|tarik|hemant|ravi|madhur|prabhat|henri|paul|pablo|alvaro|jorge|#male|-m-/i;
+function pickVoice(c) {
+  const base = Lg(c).tts;
+  const list = voices.filter((v) => v.lang && v.lang.toLowerCase().replace("_","-").startsWith(base));
+  if (!list.length) return { v:null, pitch: S.voice === "m" ? 0.8 : 1.1 };
+  const want = S.voice === "m" ? MAL : FEM, avoid = S.voice === "m" ? FEM : MAL;
   const exact = list.find((v) => want.test(v.name) && !(S.voice === "m" && FEM.test(v.name)));
-  if (exact) return { v: exact, pitch: 1 };
-  const neutral = list.find((v) => !avoid.test(v.name)) || list[0];
-  return { v: neutral, pitch: S.voice === "m" ? 0.75 : 1.1 }; // approximation quand le téléphone n'a qu'une voix
+  if (exact) return { v:exact, pitch:1 };
+  return { v: list.find((v) => !avoid.test(v.name)) || list[0], pitch: S.voice === "m" ? 0.75 : 1.1 };
 }
-function speak(text, onend) {
+function speak(text, c, onend) {
   if (!("speechSynthesis" in window) || !text) { onend && onend(); return; }
   speechSynthesis.cancel();
+  // Sécurité : certains téléphones ne signalent pas la fin de la voix ; on continue quand même.
+  if (onend) { let done = false; const once = onend; onend = () => { if (!done) { done = true; clearTimeout(guard); once(); } };
+    var guard = setTimeout(onend, 2000 + String(text).length * 90); }
   const chunks = String(text).match(/[^.!?؟।\n]+[.!?؟।]?/g) || [text];
-  const { v, pitch } = pickVoice();
-  chunks.forEach((c, i) => {
-    const u = new SpeechSynthesisUtterance(c.trim());
+  const { v, pitch } = pickVoice(c);
+  chunks.forEach((ch, i) => {
+    const u = new SpeechSynthesisUtterance(ch.trim());
     if (v) u.voice = v;
-    u.lang = v ? v.lang : L().rec;
-    u.pitch = pitch; u.rate = 0.92;
+    u.lang = v ? v.lang : Lg(c).rec; u.pitch = pitch; u.rate = 0.95;
     if (i === chunks.length - 1 && onend) u.onend = onend;
     speechSynthesis.speak(u);
   });
 }
-const stopSpeak = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const stopSpeak = () => { try { speechSynthesis.cancel(); } catch(e){} };
 
-/* ---------- Écoute (micro) ---------- */
+/* ---------- Écoute : on touche une fois, on parle, on touche encore (ou on se tait) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false;
-function listen() {
-  if (!SR) { $("aHint").textContent = t("noMic"); $("aType").focus(); return; }
-  if (listening) { rec && rec.stop(); return; }
-  stopSpeak();
-  rec = new SR();
-  rec.lang = L().rec; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
-  rec.onstart = () => { listening = true; $("btnMic").classList.add("live"); $("aHint").textContent = t("listening"); };
+let rec = null, recOwner = null;
+function listen(owner, lang, onText, onEnd) {
+  if (!SR) { onEnd && onEnd("", true); return; }
+  if (rec && recOwner === owner) { rec.stop(); return; }   // 2e toucher = fini
+  stopListen(); stopSpeak();
+  let finalText = "";
+  rec = new SR(); recOwner = owner;
+  rec.lang = lang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  let silence = null;
+  const arm = () => { clearTimeout(silence); silence = setTimeout(() => rec && rec.stop(), 2200); };
+  rec.onstart = () => { arm(); onText && onText("", true); };
   rec.onresult = (e) => {
-    let s = ""; for (const r of e.results) s += r[0].transcript;
-    $("aHeard").textContent = s; $("aType").value = s;
+    let interim = ""; finalText = "";
+    for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
+    onText && onText((finalText + " " + interim).trim(), true); arm();
   };
-  rec.onerror = () => { $("aHint").textContent = t("noMic"); };
-  rec.onend = () => {
-    listening = false; $("btnMic").classList.remove("live"); $("aHint").textContent = t("tapMic");
-    const v = $("aType").value.trim();
-    if (v) speak(t("heardIs") + " " + v + ". " + t("askOk"));
-  };
-  try { rec.start(); } catch (e) { $("aHint").textContent = t("noMic"); }
+  rec.onerror = () => {};
+  rec.onend = () => { clearTimeout(silence); const r = rec; rec = null; recOwner = null; onEnd && onEnd(finalText.trim(), false); };
+  try { rec.start(); } catch(e) { rec = null; recOwner = null; onEnd && onEnd("", true); }
+}
+function stopListen() { if (rec) { try { rec.abort(); } catch(e){} rec = null; recOwner = null; } }
+
+/* ---------- Mémoire locale (dans le téléphone) ---------- */
+const papers = () => LS.get("sawt_papers", []);
+const savePapers = (p) => LS.set("sawt_papers", p);
+const chats = () => LS.get("sawt_chats", []);
+function logChat(type, title, text) {
+  const c = chats(); c.unshift({ type, title, text, at: Date.now() }); LS.set("sawt_chats", c.slice(0, 60));
+}
+const daysTo = (iso) => { if (!iso) return null; const d = new Date(iso + "T12:00:00"); if (isNaN(d)) return null; return Math.ceil((d - new Date()) / 86400000); };
+const when = (n) => n === null ? "" : n < 0 ? t("late") : n === 0 ? t("today") : t("daysLeft").replace("{n}", n);
+
+/* ---------- Accueil : parler à Sawt ---------- */
+function setOrb(state) {
+  $("orbWrap").classList.toggle("live", state === "live");
+  $("orbLabel").textContent = state === "live" ? t("listening") : t("tapOnce");
+  $("orbHint").textContent = SR ? t("tapHint") : t("noMic");
+}
+let heard = "";
+$("orb").onclick = () => {
+  $("replyCard").hidden = true;
+  listen("home", recLang(), (txt, live) => {
+    setOrb("live"); $("talkBox").hidden = false; heard = txt; $("heardHome").textContent = txt || "…";
+  }, (txt, err) => {
+    setOrb("idle");
+    if (err) { $("talkBox").hidden = false; $("heardHome").contentEditable = "true"; $("heardHome").focus(); return; }
+    heard = txt; $("heardHome").textContent = txt; $("talkBox").hidden = !txt;
+  });
+};
+$("btnHearBack").onclick = () => speak($("heardHome").textContent);
+$("btnCancelTalk").onclick = () => { stopListen(); setOrb("idle"); $("talkBox").hidden = true; heard = ""; };
+$("btnSend").onclick = async () => {
+  stopListen(); setOrb("idle");
+  const text = ($("heardHome").textContent || "").trim();
+  if (!text || text === "…") return;
+  $("talkBox").hidden = true;
+  $("replyCard").hidden = false; $("replyText").textContent = t("thinking");
+  try {
+    const sum = papers().filter(p => !p.done).map(p => `${p.doc_type} (${p.issuer || ""}) deadline ${p.deadline_iso || p.deadline || "none"}: ${p.what_to_do || ""}`).join(" | ");
+    const r = await api({ action: "chat", text, papers: sum });
+    $("replyText").textContent = r.reply || "";
+    logChat("voice", text.slice(0, 60), "🗣 " + text + "\n\n" + (r.reply || ""));
+    speak(r.reply, null, () => {
+      if (r.intent === "interpreter") show("sInterp");
+      else if (r.intent === "papers") show("sPapers");
+    });
+    if (r.intent === "photo") { $("btnCam").animate([{ transform:"scale(1)" },{ transform:"scale(1.06)" },{ transform:"scale(1)" }], { duration:700, iterations:3 }); }
+  } catch (e) { $("replyText").textContent = e.code === "busy" ? t("errBusy") : t("errGen"); }
+};
+function renderReminder() {
+  const next = papers().filter(p => !p.done && daysTo(p.deadline_iso) !== null).sort((a,b) => daysTo(a.deadline_iso) - daysTo(b.deadline_iso))[0];
+  const box = $("nextReminder"); box.innerHTML = "";
+  if (!next) return;
+  const d = document.createElement("div"); d.className = "reminder";
+  d.innerHTML = '<div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8C48A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div style="font-size:14px;line-height:1.4"><b></b><br><span class="soft"></span></div>';
+  d.querySelector("b").textContent = next.doc_type + " — " + when(daysTo(next.deadline_iso));
+  d.querySelector("span").textContent = next.what_to_do || "";
+  d.onclick = () => speak(next.doc_type + ". " + when(daysTo(next.deadline_iso)) + ". " + (next.what_to_do || ""));
+  box.appendChild(d);
 }
 
-/* ---------- Photo ---------- */
+/* ---------- Photo d'un papier ---------- */
 function shrink(file) {
   return new Promise((ok, ko) => {
     const img = new Image();
     img.onload = () => {
-      const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      ok(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
-      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL("image/jpeg", 0.85).split(",")[1]); URL.revokeObjectURL(img.src);
     };
-    img.onerror = ko;
-    img.src = URL.createObjectURL(file);
+    img.onerror = ko; img.src = URL.createObjectURL(file);
   });
 }
-
 async function api(payload) {
   if (DEMO) return demoApi(payload);
-  const r = await fetch("/api/sawt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, lang: S.lang }) });
+  const r = await fetch("/api/sawt", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ lang:S.lang, style:S.style, dialect:S.dialect, ...payload }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) { const e = new Error(j.error || "error"); e.code = j.error; throw e; }
   return j.result;
 }
-
-function fail(e) {
-  const msg = e && e.code === "busy" ? t("errBusy") : t("errGen");
-  $("errMsg").textContent = msg; show("sErr"); speak(msg);
-}
-
+function fail(e) { const m = e && e.code === "busy" ? t("errBusy") : t("errGen"); $("errMsg").textContent = m; show("sErr"); speak(m); }
 async function onPhoto(file) {
   if (!file) return;
-  stopSpeak();
-  $("workMsg").textContent = t("working"); show("sWork"); speak(t("working"));
+  stopSpeak(); $("workMsg").textContent = t("working"); show("sWork"); speak(t("working"));
   try {
-    const b64 = await shrink(file);
-    const d = await api({ action: "analyze", image: b64, mime: "image/jpeg" });
+    const d = await api({ action:"analyze", image: await shrink(file), mime:"image/jpeg" });
     S.doc = d; S.idx = 0; S.answers = []; S.final = null;
     if (!d.readable) { $("errMsg").textContent = d.retake_advice || t("errGen"); show("sErr"); speak(d.retake_advice); return; }
+    const p = papers(); d.id = Date.now(); d.done = false;
+    p.unshift({ id:d.id, doc_type:d.doc_type, issuer:d.issuer, category:d.category, deadline:d.deadline, deadline_iso:d.deadline_iso, what_to_do:d.what_to_do, explanation:d.explanation, done:false });
+    savePapers(p.slice(0, 100));
+    logChat("paper", d.doc_type, [d.explanation, d.what_to_do, d.deadline].filter(Boolean).join("\n"));
     renderResult();
   } catch (e) { fail(e); }
 }
-
-function setCard(cardId, txtId, val) { $(cardId).hidden = !val; $(txtId).textContent = val || ""; }
+const OFFICIAL = {
+  dubai_police:["Dubai Police","https://www.dubaipolice.gov.ae"], abudhabi_police:["Abu Dhabi Police","https://www.adpolice.gov.ae"],
+  rta:["RTA","https://www.rta.ae"], icp:["ICP","https://icp.gov.ae"], gdrfa_dubai:["GDRFA Dubai","https://gdrfad.gov.ae"],
+  mohre:["MOHRE","https://www.mohre.gov.ae"], dewa:["DEWA","https://www.dewa.gov.ae"], addc:["ADDC","https://www.addc.ae"],
+  dha:["Dubai Health Authority","https://www.dha.gov.ae"], doh_abudhabi:["DoH Abu Dhabi","https://www.doh.gov.ae"],
+  tamm:["TAMM","https://www.tamm.abudhabi"], moi:["MOI UAE","https://moi.gov.ae"],
+};
+const setCard = (cid, tid, v) => { $(cid).hidden = !v; $(tid).textContent = v || ""; };
 function renderResult() {
   const d = S.doc;
   $("rType").textContent = [d.doc_type, d.issuer].filter(Boolean).join(" · ");
@@ -321,121 +505,246 @@ function renderResult() {
   setCard("cTodo", "rTodo", [d.what_to_do, d.if_nothing].filter(Boolean).join(" "));
   setCard("cDeadline", "rDeadline", d.deadline);
   setCard("cWarn", "rWarn", d.warning);
+  const steps = Array.isArray(d.steps) ? d.steps.filter(Boolean) : [];
+  $("cSteps").hidden = !steps.length; $("rSteps").innerHTML = "";
+  steps.forEach((x) => { const li = document.createElement("li"); li.textContent = x; $("rSteps").appendChild(li); });
+  const off = OFFICIAL[d.official_service];
+  $("btnOfficial").hidden = !off;
+  if (off) { $("btnOfficial").textContent = t("openOfficial") + off[0]; $("btnOfficial").href = off[1]; }
   $("rOrig").textContent = d.original_text || ""; $("cOrig").hidden = true;
   $("btnFill").hidden = !(d.has_form && d.fields && d.fields.length);
-  show("sResult");
-  speakResult();
+  $("savedNote").textContent = t("saved");
+  show("sResult"); speakResult();
 }
 function speakResult() {
   const d = S.doc;
-  const parts = [d.doc_type, d.explanation, d.what_to_do, d.deadline ? t("deadlineLbl") + ": " + d.deadline : "", d.if_nothing, d.warning];
-  if (d.has_form && d.fields && d.fields.length) parts.push(t("fillForm") + "?");
-  speak(parts.filter(Boolean).join(". "));
+  const main = d.voice_explanation || [d.doc_type, d.explanation, d.what_to_do, d.deadline ? t("deadlineLbl") + ": " + d.deadline : "", d.if_nothing].filter(Boolean).join(". ");
+  speak([main, d.warning, (d.has_form && d.fields && d.fields.length) ? t("fillForm") + "?" : ""].filter(Boolean).join(". "));
 }
 
-/* ---------- Formulaire ---------- */
-function ask() {
+/* ---------- Formulaire à la voix : Sawt demande, écoute, note, passe à la suite ---------- */
+const profile = () => LS.get("sawt_profile", {});
+const STOPW = /^(stop|arr[eê]te|arr[eê]ter|stoppe|para|basta|خلاص|وقف|توقف|بس|रुको|रुकें|بس کریں|رکیں|നിർത്തൂ|നിർത്ത്|থামো|থামুন)[.!؟?]*$/i;
+let formRun = 0;
+function startForm() {
+  S.idx = 0; S.answers = []; formRun++;
+  const prof = profile(), have = [];
+  S.doc.fields.forEach((f, i) => { const v = f.profile_key && f.profile_key !== "none" ? prof[f.profile_key] : ""; if (v) { S.answers[i] = { id:f.id, label:f.label, answer:v, pre:true }; have.push(f.label); } });
+  const first = S.doc.fields.findIndex((f, i) => !S.answers[i]);
+  if (first < 0) { speak(t("prefilled") + have.join(", "), null, finalize); return; }
+  S.idx = first;
+  if (have.length) speak(t("prefilled") + have.join(", "), null, () => ask());
+  else ask();
+}
+function ask(noSpeak) {
+  const run = formRun;
   const f = S.doc.fields[S.idx], n = S.doc.fields.length;
   $("aCount").textContent = t("qOf").replace("{n}", S.idx + 1).replace("{t}", n);
   $("aBar").style.width = Math.round((S.idx / n) * 100) + "%";
-  $("aQ").textContent = f.question;
-  $("aLabel").textContent = f.label;
+  $("aQ").textContent = f.question; $("aLabel").textContent = f.label;
   const prev = S.answers[S.idx] ? S.answers[S.idx].answer : "";
   $("aHeard").textContent = prev; $("aType").value = prev;
-  $("aHint").textContent = SR ? t("tapMic") : t("noMic");
+  $("aHint").textContent = SR ? t("tapOnce") : t("noMic");
   const ch = $("aChoices"); ch.innerHTML = "";
-  if (f.kind === "choice" && Array.isArray(f.options)) {
-    f.options.forEach((o) => {
-      const b = document.createElement("button"); b.className = "pick"; b.textContent = o;
-      b.onclick = () => { $("aType").value = o; $("aHeard").textContent = o; speak(o); };
-      ch.appendChild(b);
-    });
-  }
+  if (f.kind === "choice" && Array.isArray(f.options)) f.options.forEach((o) => {
+    const b = document.createElement("button"); b.className = "pick"; b.textContent = o;
+    b.onclick = () => { $("aType").value = o; $("aHeard").textContent = o; nextQ(false); }; ch.appendChild(b);
+  });
   show("sAsk");
-  speak(f.question);
+  if (noSpeak) return;
+  // Sawt pose la question, puis écoute tout seul : pas besoin de toucher le micro.
+  speak(f.question, null, () => { if (run === formRun && S.screen === "sAsk" && SR) formListen(); });
 }
+function formListen() {
+  const run = formRun;
+  listen("form", recLang(), (txt) => {
+    $("btnMic").classList.add("live"); $("aHint").textContent = t("listening"); if (txt) { $("aHeard").textContent = txt; $("aType").value = txt; }
+  }, (txt, err) => {
+    $("btnMic").classList.remove("live"); $("aHint").textContent = err ? t("noMic") : t("tapOnce");
+    if (run !== formRun || S.screen !== "sAsk") return;
+    if (txt && STOPW.test(txt.trim())) { stopForm(); return; }
+    if (txt) { $("aHeard").textContent = txt; $("aType").value = txt; speak(t("noted") + txt, null, () => { if (run === formRun && S.screen === "sAsk") nextQ(false); }); }
+  });
+}
+$("btnMic").onclick = () => { if (rec && recOwner === "form") { rec.stop(); return; } stopSpeak(); formListen(); };
+$("aType").oninput = () => ($("aHeard").textContent = $("aType").value);
 function nextQ(skip) {
+  stopListen(); $("btnMic").classList.remove("live");
   const f = S.doc.fields[S.idx];
-  S.answers[S.idx] = { id: f.id, label: f.label, answer: skip ? "" : $("aType").value.trim() };
-  if (S.idx < S.doc.fields.length - 1) { S.idx++; ask(); } else finalize();
+  S.answers[S.idx] = { id:f.id, label:f.label, answer: skip ? "" : $("aType").value.trim() };
+  let n = S.idx + 1;
+  while (n < S.doc.fields.length && S.answers[n] && S.answers[n].pre) n++;
+  if (n < S.doc.fields.length) { S.idx = n; ask(); } else finalize();
+}
+function stopForm() {
+  formRun++; stopListen(); stopSpeak(); $("btnMic").classList.remove("live");
+  const f = S.doc.fields[S.idx], v = $("aType").value.trim();
+  if (v && !STOPW.test(v)) S.answers[S.idx] = { id:f.id, label:f.label, answer:v };
+  S.answers = S.doc.fields.map((ff, i) => S.answers[i] || { id:ff.id, label:ff.label, answer:"" });
+  speak(t("stopped"), null, finalize);
 }
 async function finalize() {
   $("workMsg").textContent = t("checking"); show("sWork"); speak(t("checking"));
   try {
-    const out = await api({ action: "finalize", answers: S.answers, formTitle: S.doc.form_title, docLang: S.doc.original_language });
-    S.final = out;
-    fillTable("fTitle", "fTable");
-    show("sReview");
-    speak(out.readback);
+    formRun++;
+    S.answers = S.doc.fields.map((ff, i) => S.answers[i] || { id:ff.id, label:ff.label, answer:"" });
+    S.final = await api({ action:"finalize", answers:S.answers.map(({ id, label, answer }) => ({ id, label, answer })), formTitle:S.doc.form_title, docLang:S.doc.original_language });
+    fillTable("fTitle", "fTable"); show("sReview"); speak(S.final.readback);
   } catch (e) { fail(e); }
 }
-function fillTable(titleId, tableId) {
-  $(titleId).textContent = S.doc.form_title || S.doc.doc_type || "";
-  const tb = $(tableId); tb.innerHTML = "";
+function fillTable(tid, tbid) {
+  $(tid).textContent = S.doc.form_title || S.doc.doc_type || "";
+  const tb = $(tbid); tb.innerHTML = "";
   (S.final.values || []).forEach((v) => {
-    const tr = document.createElement("tr");
-    const a = document.createElement("td"); a.textContent = v.label;
-    const b = document.createElement("td"); b.textContent = v.value || "—";
-    b.style.unicodeBidi = "plaintext";
+    const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
+    a.textContent = v.label; b.textContent = v.value || "—"; b.style.unicodeBidi = "plaintext";
     if (v.unsure || !v.value) { const s = document.createElement("div"); s.className = "unsure"; s.textContent = "⚠ " + t("unsure"); b.appendChild(s); }
     tr.append(a, b); tb.appendChild(tr);
   });
 }
 
-/* ---------- Démo (données d'exemple, clairement marquées) ---------- */
-function demoApi(p) {
-  return new Promise((ok) => setTimeout(() => {
-    if (p.action === "analyze") ok({
-      readable: true, doc_type: "Exemple · avis d'amende (document fictif)", issuer: "Organisme fictif",
-      explanation: "C'est un avis d'amende pour stationnement. Le montant est de 200 dirhams. La voiture était garée sur une place interdite.",
-      what_to_do: "Tu peux payer, ou contester avec le formulaire au dos.", deadline: "30/12/2026",
-      if_nothing: "Si tu ne fais rien, l'amende peut augmenter.", warning: "",
-      original_text: "NOTICE OF FINE (SAMPLE)\nAmount: AED 200\nPay before: 30/12/2026\nObjection form on the back.",
-      original_language: "English", has_form: true, form_title: "Objection form (sample)",
-      fields: [
-        { id: "f1", label: "Full name", question: "Quel est ton nom complet ?", kind: "name" },
-        { id: "f2", label: "Mobile number", question: "Quel est ton numéro de téléphone ?", kind: "phone" },
-        { id: "f3", label: "Reason for objection", question: "Pourquoi tu contestes cette amende ?", kind: "text" },
-      ], confidence: "high" });
-    else ok({ values: p.answers.map((a) => ({ id: a.id, label: a.label, value: a.answer, unsure: !a.answer })),
-      readback: p.answers.map((a) => a.label + " : " + (a.answer || "vide")).join(". ") + ". Tout est juste ?" });
-  }, 900));
+/* ---------- Interprète face à face ---------- */
+let interpReady = false;
+function initInterp() {
+  const fill = (sel, val) => { sel.innerHTML = ""; LANGS.forEach((l) => { const o = document.createElement("option"); o.value = l.c; o.textContent = l.name; sel.appendChild(o); }); sel.value = val; };
+  if (!interpReady) { fill($("langMe"), S.lang); fill($("langThem"), S.lang === "ar" ? "en" : "ar"); interpReady = true; }
+  if (!$("sayMe").textContent) $("sayMe").textContent = t("tapOnce");
+  if (!$("sayThem").textContent) $("sayThem").textContent = (T[$("langThem").value] || T.en).tapOnce;
+}
+function interpTurn(side) {
+  const me = side === "me";
+  const from = $(me ? "langMe" : "langThem").value, to = $(me ? "langThem" : "langMe").value;
+  const mic = $(me ? "micMe" : "micThem"), mine = $(me ? "sayMe" : "sayThem"), other = $(me ? "sayThem" : "sayMe"), otherOrig = $(me ? "origThem" : "origMe");
+  listen("interp-" + side, from === "ar" && S.style === "dialect" ? recLang("ar") : Lg(from).rec, (txt) => {
+    mic.classList.add("live"); mine.textContent = txt || (T[from] || T.en).listening;
+  }, async (txt) => {
+    mic.classList.remove("live");
+    if (!txt) { mine.textContent = (T[from] || T.en).tapOnce; return; }
+    mine.textContent = txt; other.textContent = (T[to] || T.en).translating; otherOrig.textContent = "";
+    const t0 = performance.now();
+    try {
+      const r = await api({ action:"translate", text: txt, from, to });
+      other.textContent = r.text; otherOrig.textContent = "« " + txt + " »";
+      $("statusMe").textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s";
+      speak(r.text, to);
+      logChat("interp", Lg(from).name + " → " + Lg(to).name, txt + "\n→ " + r.text);
+    } catch (e) { other.textContent = e.code === "busy" ? t("errBusy") : t("errGen"); }
+  });
+}
+$("micMe").onclick = () => interpTurn("me");
+$("micThem").onclick = () => interpTurn("them");
+
+/* ---------- Mes papiers ---------- */
+const DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>';
+function renderPapers() {
+  const box = $("papersList"); box.innerHTML = "";
+  const p = papers();
+  if (!p.length) { const e = document.createElement("p"); e.className = "card"; e.textContent = t("noPapers"); box.appendChild(e); return; }
+  const open = p.filter(x => !x.done).sort((a,b) => (daysTo(a.deadline_iso) ?? 9999) - (daysTo(b.deadline_iso) ?? 9999));
+  const done = p.filter(x => x.done);
+  const section = (label, list) => {
+    if (!list.length) return;
+    const h = document.createElement("div"); h.className = "sec"; h.textContent = label; box.appendChild(h);
+    list.forEach((x) => {
+      const it = document.createElement("div"); it.className = "item";
+      it.innerHTML = '<div class="ic">' + DOC_ICON + '</div><div class="t"><b></b><span></span></div><div class="w"></div>';
+      it.querySelector("b").textContent = x.doc_type + (x.issuer ? " · " + x.issuer : "");
+      it.querySelector("span").textContent = x.what_to_do || "";
+      it.querySelector(".w").textContent = x.done ? "✓" : when(daysTo(x.deadline_iso)) || x.deadline || "";
+      it.onclick = () => speak([x.doc_type, x.explanation, x.what_to_do, x.deadline ? t("deadlineLbl") + ": " + x.deadline : ""].filter(Boolean).join(". "));
+      if (!x.done) {
+        const b = document.createElement("button"); b.className = "btn ghost"; b.style.minHeight = "40px"; b.style.fontSize = "13px"; b.textContent = t("markDone");
+        b.onclick = (ev) => { ev.stopPropagation(); const all = papers(); const f = all.find(y => y.id === x.id); if (f) f.done = true; savePapers(all); renderPapers(); };
+        it.appendChild(b);
+      }
+      box.appendChild(it);
+    });
+  };
+  section(t("soon"), open); section(t("settled"), done);
+  if (open.length) {
+    const sh = document.createElement("a"); sh.className = "btn ghost"; sh.style.marginTop = "14px"; sh.style.textDecoration = "none";
+    const txt = open.map(x => "• " + x.doc_type + (x.deadline ? " — " + x.deadline : "") + (x.what_to_do ? ": " + x.what_to_do : "")).join("\n");
+    sh.href = "https://wa.me/?text=" + encodeURIComponent("Sawt\n" + txt); sh.target = "_blank"; sh.rel = "noopener";
+    sh.textContent = t("share"); box.appendChild(sh);
+  }
 }
 
-/* ---------- Démarrage ---------- */
-function buildLangs() {
+/* ---------- Discussions ---------- */
+const CH_IC = { paper: DOC_ICON, interp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h9v7H8l-4 3zM11 14h9v-7"/></svg>', voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg>' };
+function renderChats() {
+  const box = $("chatsList"); box.innerHTML = ""; $("chatDetail").hidden = true;
+  const c = chats();
+  if (!c.length) { const e = document.createElement("p"); e.className = "card"; e.textContent = t("noChats"); box.appendChild(e); return; }
+  c.forEach((x) => {
+    const b = document.createElement("button"); b.className = "chat";
+    b.innerHTML = '<div class="ic">' + (CH_IC[x.type] || CH_IC.voice) + '</div><div class="t"><b></b><span></span></div><span class="soft" style="font-size:12px"></span>';
+    b.querySelector("b").textContent = x.title || "";
+    b.querySelector(".t span").textContent = (x.text || "").split("\n").pop();
+    b.lastChild.textContent = new Date(x.at).toLocaleString(S.lang, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+    b.onclick = () => { $("chatDetail").hidden = false; $("cdTitle").textContent = x.title || ""; $("cdText").textContent = x.text || ""; speak(x.text); $("chatDetail").scrollIntoView({ behavior:"smooth" }); };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Réglages ---------- */
+function buildSetup() {
   const g = $("langGrid"); g.innerHTML = "";
   LANGS.forEach((l) => {
     const b = document.createElement("button"); b.className = "pick" + (l.c === S.lang ? " sel" : "");
-    b.innerHTML = `<span></span><small></small>`; b.firstChild.textContent = l.name; b.lastChild.textContent = l.sub;
-    b.onclick = () => { S.lang = l.c; save(); applyLang(); markVoice(); show("sVoice"); speak(t("chooseVoice")); };
+    b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = l.name; b.lastChild.textContent = l.sub;
+    b.onclick = () => { S.lang = l.c; save(); applyLang(); buildSetup(); $("styleBox").hidden = false; speak(t("style")); };
     g.appendChild(b);
   });
+  const dg = $("dialGrid"); dg.innerHTML = "";
+  DIALS.forEach((d) => { const b = document.createElement("button"); b.className = "pick" + (d.c === S.dialect ? " sel" : ""); b.textContent = d.name; b.onclick = () => { S.dialect = d.c; save(); buildSetup(); }; dg.appendChild(b); });
+  $("styleBox").hidden = !S.lang;
+  $("dialBox").hidden = !(S.lang === "ar" && S.style === "dialect");
+  document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("sel", b.dataset.style === S.style));
+  document.querySelectorAll("[data-voice]").forEach((b) => b.classList.toggle("sel", b.dataset.voice === S.voice));
 }
-function markVoice() { document.querySelectorAll("[data-voice]").forEach((b) => b.classList.toggle("sel", b.dataset.voice === S.voice)); }
-document.querySelectorAll("[data-voice]").forEach((b) => (b.onclick = () => { S.voice = b.dataset.voice; save(); markVoice(); speak(t(S.voice === "m" ? "male" : "female")); }));
-$("btnVoiceOk").onclick = () => { show("sHome"); speak(t("tagline")); };
-$("btnSettings").onclick = () => { stopSpeak(); buildLangs(); show("sLang"); };
+document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { S.style = b.dataset.style; save(); buildSetup(); }));
+document.querySelectorAll("[data-voice]").forEach((b) => (b.onclick = () => { S.voice = b.dataset.voice; save(); buildSetup(); applyLang(); speak(t(S.voice === "m" ? "male" : "female")); }));
+$("btnStart").onclick = () => { interpReady = false; show("sHome"); speak(t("heroTitle")); };
+$("btnSettings").onclick = () => { stopSpeak(); buildSetup(); show("sSetup"); };
+
+/* ---------- Boutons ---------- */
 $("btnCam").onclick = () => $("fileCam").click();
 $("btnGallery").onclick = () => $("fileGal").click();
 $("fileCam").onchange = (e) => { onPhoto(e.target.files[0]); e.target.value = ""; };
 $("fileGal").onchange = (e) => { onPhoto(e.target.files[0]); e.target.value = ""; };
 $("btnRepeat").onclick = speakResult;
-$("btnOrig").onclick = () => { const c = $("cOrig"); c.hidden = !c.hidden; if (!c.hidden) { stopSpeak(); } };
-$("btnFill").onclick = () => { S.idx = 0; S.answers = []; ask(); };
-$("btnMic").onclick = listen;
-$("aType").oninput = () => ($("aHeard").textContent = $("aType").value);
-$("btnRepeatQ").onclick = () => speak(S.doc.fields[S.idx].question);
+$("btnOrig").onclick = () => { $("cOrig").hidden = !$("cOrig").hidden; };
+$("btnFill").onclick = () => { stopSpeak(); startForm(); };
+$("btnStop").onclick = stopForm;
+$("btnRepeatQ").onclick = () => { stopListen(); ask(); };
 $("btnNext").onclick = () => nextQ(false);
 $("btnSkip").onclick = () => nextQ(true);
 $("btnRead").onclick = () => speak(S.final.readback);
-$("btnFix").onclick = () => { S.idx = 0; ask(); };
-$("btnConfirm").onclick = () => { fillTable("dTitle", "dTable"); show("sDone"); speak(t("done")); };
-document.querySelectorAll("[data-act=new]").forEach((b) => (b.onclick = () => { stopSpeak(); S.doc = null; show("sHome"); }));
+$("btnFix").onclick = () => { formRun++; S.idx = 0; S.answers.forEach(a => { if (a) a.pre = false; }); ask(); };
+$("btnConfirm").onclick = () => {
+  const prof = profile();
+  (S.final.values || []).forEach((v) => { const f = S.doc.fields.find(ff => ff.id === v.id); if (f && f.profile_key && f.profile_key !== "none" && v.value && !v.unsure) prof[f.profile_key] = v.value; });
+  LS.set("sawt_profile", prof); fillTable("dTitle", "dTable"); show("sDone"); speak(t("done")); logChat("paper", S.doc.form_title || S.doc.doc_type, (S.final.values || []).map(v => v.label + ": " + (v.value || "—")).join("\n")); };
+document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { stopSpeak(); show(b.dataset.go); }));
 
+/* ---------- Démo (données d'exemple) ---------- */
+function demoApi(p) {
+  return new Promise((ok) => setTimeout(() => {
+    if (p.action === "analyze") ok({ readable:true, doc_type:"Avis d'amende (exemple)", category:"fine", issuer:"Organisme fictif",
+      explanation:"C'est un avis d'amende pour stationnement. Le montant est de 200 dirhams.", what_to_do:"Payer, ou contester avec le formulaire au dos.",
+      deadline:"30/12/2026", deadline_iso:"2026-12-30", if_nothing:"Si tu ne fais rien, l'amende peut augmenter.", warning:"",
+      voice_explanation:"Ce papier est un avis d'amende d'exemple. Il vient de la police. Ta voiture était garée sur une place interdite. Tu dois payer 200 dirhams avant le 30 décembre. Tu peux payer sur l'application de la police, ou contester avec le formulaire.", steps:["Ouvre l'application ou le site de la police","Va dans Amendes","Vérifie le montant, puis paie toi-même"], official_service:"dubai_police", original_text:"NOTICE OF FINE (SAMPLE)\nAmount: AED 200\nPay before: 30/12/2026", original_language:"English", has_form:true, form_title:"Objection form (sample)",
+      fields:[{ id:"f1", label:"Full name", question:"Quel est ton nom complet ?", kind:"name", profile_key:"full_name" },{ id:"f2", label:"Mobile number", question:"Quel est ton numéro ?", kind:"phone", profile_key:"phone" }] });
+    else if (p.action === "finalize") ok({ values: p.answers.map(a => ({ id:a.id, label:a.label, value:a.answer, unsure:!a.answer })), readback:"Je relis. Tout est juste ?" });
+    else if (p.action === "chat") ok({ reply:"Bien sûr. Prends le papier en photo avec le bouton doré, et je te l'explique.", intent:"photo" });
+    else ok({ text:"[traduction d'exemple] " + p.text });
+  }, 600));
+}
+
+/* ---------- Démarrage ---------- */
 if (DEMO) $("demoBar").hidden = false;
-buildLangs();
-if (S.lang) { applyLang(); show("sHome"); } else show("sLang");
+buildSetup();
+if (S.lang) { applyLang(); show("sHome"); } else show("sSetup");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
 </body>
