@@ -15,15 +15,17 @@ const LANG_NAMES = {
   bn: "Bengali (simple spoken Bengali)",
 };
 const DIALECTS = {
-  gulf: "Gulf / Emirati Arabic dialect", egy: "Egyptian Arabic dialect", lev: "Levantine Arabic dialect (Syrian, Lebanese, Palestinian, Jordanian)",
-  magh: "Maghrebi Arabic dialect (Algerian / Moroccan / Tunisian Darija)", sud: "Sudanese Arabic dialect", irq: "Iraqi Arabic dialect",
+  gulf: "Gulf Arabic dialect (Emirati, Saudi, Qatari, Kuwaiti)", egy: "Egyptian Arabic dialect",
+  lev: "Levantine Arabic dialect (Syrian, Palestinian, Jordanian, Lebanese)", dz: "Algerian Arabic dialect (Darja)",
 };
+// Pour que la voix du téléphone prononce bien l'arabe : on ajoute les voyelles (tashkeel) aux mots arabes.
+const AR_VOICE = " When you write Arabic, add full diacritics (tashkeel/harakat) on every word so a text-to-speech voice pronounces it correctly.";
 // STYLE est fixé pour chaque requête : "official" = langue officielle claire, "dialect" = langue parlée de tous les jours.
 let STYLE = "official", DIAL = "gulf";
 const L = (c) => {
   const base = LANG_NAMES[c] || LANG_NAMES.en;
-  if (STYLE !== "dialect") return base + ", official standard form but simple words";
-  if (c === "ar") return "Arabic in " + (DIALECTS[DIAL] || DIALECTS.gulf) + ", as people really speak it, simple words, written in Arabic script";
+  if (STYLE !== "dialect") return base + ", official standard form but simple words" + (c === "ar" ? "." + AR_VOICE : "");
+  if (c === "ar") return "Arabic in " + (DIALECTS[DIAL] || DIALECTS.gulf) + ", as people really speak it, simple words, written in Arabic script." + AR_VOICE;
   return base + ", everyday spoken style as people really talk (not book language)";
 };
 
@@ -96,8 +98,26 @@ async function callGemini(model, parts, key, { json = true, fast = false } = {})
   return JSON.parse(text.replace(/^```(json)?/i, "").replace(/```$/, "").trim());
 }
 
+// ---- Sécurité ----
+// 1) Seul le site Sawt peut appeler ce serveur (pas d'autres sites).
+// 2) Limite de requêtes par appareil pour protéger la clé contre les abus.
+const HITS = new Map();
+function tooMany(ip) {
+  const now = Date.now(), win = 10 * 60 * 1000, max = 60;
+  const list = (HITS.get(ip) || []).filter((t) => now - t < win);
+  list.push(now); HITS.set(ip, list);
+  if (HITS.size > 5000) HITS.clear();
+  return list.length > max;
+}
+const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || "gemini-3.5-live-translate-preview";
+const LIVE_LANGS = ["ar", "en", "fr", "es", "hi", "ur", "ml", "bn"];
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  const origin = req.headers.origin || "", host = req.headers.host || "";
+  if (origin && host && !origin.endsWith("//" + host)) return res.status(403).json({ error: "forbidden" });
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+  if (tooMany(ip)) return res.status(429).json({ error: "busy" });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "no_key" });
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
@@ -132,6 +152,29 @@ export default async function handler(req, res) {
         if (!text) return res.status(400).json({ error: "no_text" });
         const t = await callGemini(FAST, [{ text: `Translate from ${from} to ${to}. The speaker may use a dialect: understand it. This is spoken conversation between two people (doctor, taxi, shop, office). Keep the meaning and the tone, natural spoken words. Output ONLY the translation, nothing else.\n\n${text}` }], key, { json: false, fast: true });
         out = { text: t };
+        break;
+      }
+      case "live_token": {
+        // Jeton à usage unique, valable 2 minutes, limité à la traduction vers une langue : la vraie clé ne quitte jamais le serveur.
+        const to = LIVE_LANGS.includes(body.to) ? body.to : "en";
+        const now = Date.now();
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            uses: 1,
+            expireTime: new Date(now + 2 * 60 * 1000).toISOString(),
+            newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
+            liveConnectConstraints: {
+              model: "models/" + LIVE_MODEL,
+              config: { responseModalities: ["AUDIO"], inputAudioTranscription: {}, outputAudioTranscription: {},
+                        translationConfig: { targetLanguageCode: to, echoTargetLanguage: false } },
+            },
+          }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.name) { const err = new Error((d.error && d.error.message) || "token " + r.status); err.status = r.status; throw err; }
+        out = { token: d.name, model: LIVE_MODEL, to };
         break;
       }
       default:
