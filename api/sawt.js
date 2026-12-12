@@ -78,16 +78,22 @@ Papers the user already saved (use them if relevant): ${papers || "none"}.
 Choose an intent: "photo" if they talk about a paper/letter/bill/form/medicine box to read; "interpreter" if they want to talk with someone in another language; "papers" if they ask about their saved papers or deadlines; else "none".
 Return ONLY JSON: {"reply":"...","intent":"none|photo|interpreter|papers"}`;
 
+// Réglage de « réflexion » qui marche avec le modèle choisi (on le retient pour aller plus vite ensuite).
+let THINK = null; // null = pas encore testé ; "minimal" | "low" | "none"
 async function callGemini(model, parts, key, { json = true, fast = false } = {}) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
   const gen = { temperature: fast ? 0.1 : 0.2 };
   if (json) gen.responseMimeType = "application/json";
-  if (fast) gen.maxOutputTokens = 400;
-  const body = (g) => JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: g });
-  // Pour aller vite : on demande le minimum de réflexion ; si le modèle refuse ce réglage, on réessaie sans.
-  let r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body({ ...gen, thinkingConfig: { thinkingLevel: "low" } }) });
-  if (r.status === 400) r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body(gen) });
-  const data = await r.json().catch(() => ({}));
+  const send = (lvl) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: lvl === "none" ? gen : { ...gen, thinkingConfig: { thinkingLevel: lvl } } }) });
+  const order = THINK ? [THINK] : ["minimal", "low", "none"];
+  let r, data;
+  for (const lvl of order) {
+    r = await send(lvl);
+    if (r.status === 400 && lvl !== "none") continue;   // ce réglage n'existe pas pour ce modèle : on essaie le suivant
+    THINK = lvl; break;
+  }
+  data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const err = new Error((data && data.error && data.error.message) || `HTTP ${r.status}`);
     err.status = r.status;
@@ -150,7 +156,10 @@ export default async function handler(req, res) {
         const text = String(body.text || "").slice(0, 1000);
         const to = L(body.to), from = body.from ? L(body.from) : "the source language";
         if (!text) return res.status(400).json({ error: "no_text" });
-        const t = await callGemini(FAST, [{ text: `Translate from ${from} to ${to}. The speaker may use a dialect: understand it. This is spoken conversation between two people (doctor, taxi, shop, office). Keep the meaning and the tone, natural spoken words. Output ONLY the translation, nothing else.\n\n${text}` }], key, { json: false, fast: true });
+        const prompt = [{ text: `Translate from ${from} to ${to}. The speaker may use a dialect: understand it. This is spoken conversation between two people (doctor, taxi, shop, office). Keep the meaning and the tone, natural spoken words. Output ONLY the translation, nothing else.\n\n${text}` }];
+        let t = await callGemini(FAST, prompt, key, { json: false, fast: true });
+        if (!t && FAST !== MODEL) t = await callGemini(MODEL, prompt, key, { json: false, fast: true });
+        if (!t) throw new Error("empty translation");
         out = { text: t };
         break;
       }
