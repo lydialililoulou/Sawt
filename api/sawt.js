@@ -78,6 +78,14 @@ Papers the user already saved (use them if relevant): ${papers || "none"}.
 Choose an intent: "photo" if they talk about a paper/letter/bill/form/medicine box to read; "interpreter" if they want to talk with someone in another language; "papers" if they ask about their saved papers or deadlines; else "none".
 Return ONLY JSON: {"reply":"...","intent":"none|photo|interpreter|papers"}`;
 
+const MESSAGE_PROMPT = (lang, docLang) => `You are Sawt. The user cannot read or write well. They told you by voice what message they want to send (to an office, employer, landlord, school, hospital…).
+Write that message for them: short, polite, clear, ready to send by WhatsApp or email.
+Write the message in ${docLang ? docLang + " (the language of the paper)" : "the language the recipient most likely reads (English if unsure)"}, unless the user asks for another language.
+Use ONLY facts given below (paper details, form values, the user's name). Never invent numbers, dates or names. If something needed is missing, leave a short placeholder like [your phone number].
+Do not promise payments or sign anything for the user.
+Also write "spoken": 1 or 2 short sentences in ${L(lang)} telling the user, simply, what the message says.
+Return ONLY JSON: {"subject":"short email subject","message":"...","spoken":"..."}`;
+
 // Réglage de « réflexion » qui marche avec le modèle choisi (on le retient pour aller plus vite ensuite).
 let THINK = null; // null = pas encore testé ; "minimal" | "low" | "none"
 async function callGemini(model, parts, key, { json = true, fast = false } = {}) {
@@ -150,6 +158,13 @@ export default async function handler(req, res) {
         const text = String(body.text || "").slice(0, 1500);
         if (!text) return res.status(400).json({ error: "no_text" });
         out = await callGemini(MODEL, [{ text: CHAT_PROMPT(lang, String(body.papers || "").slice(0, 1500)) + "\n\nUser said: " + text }], key);
+        break;
+      }
+      case "message": {
+        const request = String(body.request || "").slice(0, 1000);
+        if (!request) return res.status(400).json({ error: "no_text" });
+        const ctx = { paper: body.doc || {}, form_values: Array.isArray(body.values) ? body.values.slice(0, 15) : [], user_name: String(body.name || "").slice(0, 100) };
+        out = await callGemini(MODEL, [{ text: MESSAGE_PROMPT(lang, String(body.docLang || "").slice(0, 40)) + "\n\nUser asked: " + request + "\nContext: " + JSON.stringify(ctx).slice(0, 5000) }], key);
         break;
       }
       case "translate": {
