@@ -1,7 +1,21 @@
-// Sawt — service worker minimal (permet d'installer l'appli sur l'écran d'accueil)
-const C = "sawt-v3";
-self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/index.html", "/manifest.json", "/icon-192.png"]))));
+// Sawt — service worker : installer l'appli sur l'écran d'accueil + recevoir les rappels
+const C = "sawt-v4";
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/index.html", "/cloud.js", "/manifest.json", "/icon-192.png"]))); });
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).pathname.startsWith("/api/")) return;
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
+// Notifications (rappels envoyés par le serveur)
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data.json(); } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "", { body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", tag: d.tag, data: { url: d.url || "/" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((ws) => {
+    for (const w of ws) if ("focus" in w) return w.focus();
+    return clients.openWindow(url);
+  }));
 });
