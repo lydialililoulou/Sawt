@@ -1,8 +1,12 @@
 // Sawt — fonction serveur (Vercel). La clé Gemini reste cachée ici, jamais dans le téléphone.
 // Variables : GEMINI_API_KEY (obligatoire), GEMINI_MODEL (facultatif), GEMINI_FAST_MODEL (facultatif, pour l'interprète).
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
-const FAST = process.env.GEMINI_FAST_MODEL || MODEL;
+export const config = { maxDuration: 60 };
+// Modèles rapides, essayés dans l'ordre ; le premier qui marche est gardé. (SAWT_MODEL pour en imposer un.)
+const MODELS = [process.env.SAWT_MODEL, "gemini-flash-latest", "gemini-3.8-flash", "gemini-2.5-flash", process.env.GEMINI_MODEL].filter(Boolean);
+const MODEL = "auto", FAST = "auto";
+const TTS = [process.env.GEMINI_TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"].filter(Boolean);
+const UAE = "UAE GLOSSARY — know these words, always write them exactly like this, and understand what they are:\nRIDES & TRANSPORT: Careem = the ride-hailing (VTC/taxi) app, also delivery. Speech recognition writes it \"Karim\", \"Kareem\", \"Carim\", \"carême\": when it is about a ride, a car, a taxi, a VTC, Bolt or Uber, it is ALWAYS Careem (the app), never a person. Only \"Monsieur Karim\" / \"M. Karim\" is a person. Uber, Bolt = other ride apps. Hala = Dubai taxi booked via Careem. RTA = Dubai roads & transport authority. Salik = road toll. Nol = metro/bus card. Dubai Metro (red and green lines), tram.\nPLACES: Dubai Mall (next to Burj Khalifa, Downtown Dubai). Mall of the Emirates = \"MOE\" (often heard \"MOI\", \"M.O.E\"), the big mall in Al Barsha with Ski Dubai. Ibn Battuta Mall, City Centre Deira, Dubai Festival City, Dubai Hills Mall, Global Village. Areas: Downtown, Business Bay, DIFC, Dubai Marina, JBR, Palm Jumeirah, Jumeirah, Al Barsha, Al Quoz, Deira, Bur Dubai, Al Karama, Al Qusais, Mirdif, Dubai Silicon Oasis, JLT, JVC, Al Awir (Al Aweer, area on the edge of Dubai with government service centres, e.g. GDRFA, and the central fruit & vegetable market). DXB = Dubai airport, DWC = Al Maktoum airport. Other emirates: Sharjah, Abu Dhabi, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain.\nADMINISTRATION: GDRFA = Dubai residency & foreigners affairs (people say \"Al Jawazat\", الجوازات): visas, residence. Amer = GDRFA visa service centres. ICP = federal identity & citizenship. Emirates ID = the ID card. Tasheel = labour (MOHRE) service centres. DET (formerly DED) = Dubai Economy & Tourism: trade licences. Ejari = rental contract registration. DLD = Dubai Land Department. DEWA = electricity & water. Etisalat (e&), du = phone/internet. Dubai Police.\nSHOPPING & DELIVERY: Carrefour, Lulu, Spinneys, Waitrose, Choithrams, Union Coop, Talabat, Noon, Amazon.ae, Instashop, Careem Quik, Deliveroo.\nArabic words: yalla, inshallah, habibi, khalas, mashallah = normal speech, not tasks.\nIf a place or name is not clear, ask ONE short question instead of guessing.";
 
 const LANG_NAMES = {
   ar: "Arabic (simple Modern Standard Arabic, easy words)",
@@ -19,7 +23,7 @@ const DIALECTS = {
   lev: "Levantine Arabic dialect (Syrian, Palestinian, Jordanian, Lebanese)", dz: "Algerian Arabic dialect (Darja)",
 };
 // Pour que la voix du téléphone prononce bien l'arabe : on ajoute les voyelles (tashkeel) aux mots arabes.
-const AR_VOICE = " When you write Arabic, add full diacritics (tashkeel/harakat) on every word so a text-to-speech voice pronounces it correctly.";
+const AR_VOICE = " Do not add diacritics (tashkeel) except where a word would be ambiguous.";
 // STYLE est fixé pour chaque requête : "official" = langue officielle claire, "dialect" = langue parlée de tous les jours.
 let STYLE = "official", DIAL = "gulf";
 const L = (c) => {
@@ -29,8 +33,12 @@ const L = (c) => {
   return base + ", everyday spoken style as people really talk (not book language)";
 };
 
+const SPOKEN = `SPOKEN STYLE (same rules in every language): talk like a kind, calm friend, never like a robot reading a page. Short natural sentences.
+Say dates the natural way people say them ("le 15 janvier", "15 January", "١٥ يناير"): no year if it is this year or next year, never spell a year as a long number. Say amounts simply ("500 dirhams"). Never read reference numbers, codes, addresses or long lists aloud unless asked.
+${UAE}`;
 const ANALYZE_PROMPT = (lang, today) => `You are Sawt, a voice assistant for people who cannot read well, or cannot read the language of a document.
 Today is ${today}. The user has taken a photo of a document. Speak to them in ${L(lang)}.
+${SPOKEN}
 Rules:
 - Short sentences (max 15 words), warm and respectful, like a helpful neighbour.
 - NEVER invent a number, date, name or amount that you cannot clearly see. If unsure, say so.
@@ -45,13 +53,15 @@ Return ONLY JSON:
  "doc_type": "short name of the document type, in user language",
  "category": "fine|bill|visa|medical|work|bank|school|letter|other",
  "issuer": "who sent it, in user language, or empty",
- "explanation": "2 to 5 short sentences: what this document is and what it says, in user language",
+ "explanation": "1 or 2 short sentences: what this document is, in user language",
+ "highlights": ["the IMPORTANT things on the paper, max 4, very short, in user language: what is written in red, bold, big letters, boxed, or marked attention / important / warning / urgent / final notice; amounts to pay, fines, penalties, deadlines, documents to bring. Only what really matters."],
  "what_to_do": "1 to 3 short sentences: what the person must do, in user language",
  "deadline": "deadline exactly as written on the document, or empty",
  "deadline_iso": "the same deadline as YYYY-MM-DD, or empty if none or unsure",
  "if_nothing": "one short sentence: what happens if they do nothing, or empty",
  "warning": "medical/legal/scam warning in user language, or empty",
- "voice_explanation": "the FULL spoken explanation Sawt says aloud, in user language, 6 to 14 short sentences, as if talking to someone who cannot read: what this paper is, who sent it and why, every important thing written on it (amounts, dates, reference numbers, places, names) said clearly, what the problem is, and how to solve it step by step. Never invent anything.",
+ "voice_explanation": "what Sawt says aloud, in user language: 3 to 5 short sentences MAX. 1) what this paper is and who sent it, 2) the important things (the highlights), 3) what to do and by when. Nothing else: no reference numbers, no full reading of the page. End with a short offer like: Do you want more details?",
+ "details": "the other useful details, 2 to 6 short sentences, in user language, said only if the user asks for more",
  "steps": ["how to solve it, 2 to 5 short concrete steps in user language, e.g. open the official app or website, which menu, what to press, what to bring; the user always checks and confirms payments themselves"],
  "official_service": "one of: dubai_police, abudhabi_police, rta, icp, gdrfa_dubai, mohre, dewa, addc, dha, doh_abudhabi, tamm, moi, none — the official channel to solve it, or none",
  "original_text": "the important text of the document, in its ORIGINAL language (max 1200 characters)",
@@ -66,15 +76,16 @@ const FINALIZE_PROMPT = (lang, docLang) => `You are Sawt. The user answered ques
 Speech recognition may contain mistakes. Clean each answer: numbers as digits, dates as DD/MM/YYYY, phones as digits;
 write each value as it should appear ON THE FORM, in the form's language (${docLang || "same as the form"}); names keep their usual spelling;
 if an answer is unclear or empty, keep it and set "unsure": true.
-Then write a read-back Sawt will say aloud, in ${L(lang)}: each field and its value simply, then ask if everything is correct.
+Then write a read-back Sawt will say aloud, in ${L(lang)}: each field and its value simply (dates said naturally), then ask if everything is correct.
 Return ONLY JSON: {"values":[{"id":"f1","label":"...","value":"...","unsure":false}],"readback":"..."}`;
 
 const CHAT_PROMPT = (lang, papers) => `You are Sawt, a warm voice assistant in the UAE for people who cannot read well.
-The user may speak in any dialect: understand it well.
+The user may speak in any language or dialect, or mix them (darija, Gulf, Egyptian, French, English…): understand it well and answer normally.
+${SPOKEN}
 The user spoke to you. Answer in ${L(lang)}, in 1 to 3 short spoken sentences (no lists, no symbols, no emoji).
 You help with: explaining official papers (the user must take a PHOTO), filling forms by voice, interpreting face to face, remembering deadlines.
 You never pay, sign or send anything for the user. For medical or legal questions, advise asking a professional.
-Papers the user already saved (use them if relevant): ${papers || "none"}.
+Papers the user already saved (use them if relevant; if they ask for more details about a paper, give its details briefly): ${papers || "none"}.
 Choose an intent: "photo" if they talk about a paper/letter/bill/form/medicine box to read; "interpreter" if they want to talk with someone in another language; "papers" if they ask about their saved papers or deadlines; else "none".
 Return ONLY JSON: {"reply":"...","intent":"none|photo|interpreter|papers"}`;
 
@@ -87,29 +98,64 @@ Also write "spoken": 1 or 2 short sentences in ${L(lang)} telling the user, simp
 Return ONLY JSON: {"subject":"short email subject","message":"...","spoken":"..."}`;
 
 // Réglage de « réflexion » qui marche avec le modèle choisi (on le retient pour aller plus vite ensuite).
-let THINK = null; // null = pas encore testé ; "minimal" | "low" | "none"
-async function callGemini(model, parts, key, { json = true, fast = false } = {}) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+const MEMO = { model: null, think: null, tts: null };
+async function post(model, body, key, ms) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal }); }
+  finally { clearTimeout(timer); }
+}
+async function callGemini(_model, parts, key, { json = true, fast = false } = {}) {
   const gen = { temperature: fast ? 0.1 : 0.2 };
   if (json) gen.responseMimeType = "application/json";
-  const send = (lvl) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: lvl === "none" ? gen : { ...gen, thinkingConfig: { thinkingLevel: lvl } } }) });
-  const order = THINK ? [THINK] : ["minimal", "low", "none"];
-  let r, data;
-  for (const lvl of order) {
-    r = await send(lvl);
-    if (r.status === 400 && lvl !== "none") continue;   // ce réglage n'existe pas pour ce modèle : on essaie le suivant
-    THINK = lvl; break;
+  const t0 = Date.now(), left = () => 45000 - (Date.now() - t0);
+  const known = MEMO.model, models = known ? [known, ...MODELS.filter((m) => m !== known)] : MODELS;
+  let last;
+  for (const m of models) {
+    for (const think of (m === known ? [MEMO.think, MEMO.think] : ["minimal", "off"])) {
+      if (left() < 3000) throw last || new Error("timeout");
+      const g = think === "minimal" ? { ...gen, thinkingConfig: { thinkingLevel: "minimal" } } : gen;
+      let r; try { r = await post(m, { contents: [{ role: "user", parts }], generationConfig: g }, key, Math.min(30000, left())); } catch (e) { last = e; break; }
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({})); last = new Error((d.error && d.error.message) || "HTTP " + r.status); last.status = r.status;
+        if (r.status === 400 && think === "minimal") continue;      // ce réglage n'existe pas pour ce modèle
+        if (m === known) MEMO.model = null; break;                  // modèle absent ou plein : le suivant
+      }
+      const data = await r.json().catch(() => ({}));
+      const text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+      MEMO.model = m; MEMO.think = think;
+      if (!json) { if (text) return text; last = new Error("empty"); continue; }
+      const i = text.indexOf("{"), k = text.lastIndexOf("}");
+      try { return JSON.parse(text.slice(i, k + 1)); } catch (e) { last = e; continue; }   // réponse mal formée : on réessaie
+    }
   }
-  data = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const err = new Error((data && data.error && data.error.message) || `HTTP ${r.status}`);
-    err.status = r.status;
-    throw err;
+  throw last || new Error("no_model");
+}
+function wav(pcm, rate) {
+  const h = Buffer.alloc(44);
+  h.write("RIFF", 0); h.writeUInt32LE(36 + pcm.length, 4); h.write("WAVE", 8); h.write("fmt ", 12);
+  h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(rate, 24);
+  h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write("data", 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+}
+// Voix naturelle (Google) : femme ou homme, la même pour toutes les langues.
+async function callTts(text, voice, key) {
+  const body = { contents: [{ role: "user", parts: [{ text }] }],
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice === "m" ? "Charon" : "Aoede" } } } } };
+  let last;
+  for (const m of (MEMO.tts ? [MEMO.tts, ...TTS.filter((x) => x !== MEMO.tts)] : TTS)) {
+    let r; try { r = await post(m, body, key, 20000); } catch (e) { last = e; continue; }
+    if (!r.ok) { last = new Error("HTTP " + r.status); last.status = r.status; continue; }
+    const data = await r.json().catch(() => ({}));
+    const part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData && p.inlineData.data);
+    if (!part) { last = new Error("no_audio"); continue; }
+    MEMO.tts = m;
+    const mime = part.inlineData.mimeType || "";
+    if (/wav|mpeg|mp3|ogg/i.test(mime)) return { audio: part.inlineData.data, mime };
+    const rate = Number((mime.match(/rate=(\d+)/) || [])[1]) || 24000;
+    return { audio: wav(Buffer.from(part.inlineData.data, "base64"), rate).toString("base64"), mime: "audio/wav" };
   }
-  const text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-  if (!json) return text;
-  return JSON.parse(text.replace(/^```(json)?/i, "").replace(/```$/, "").trim());
+  throw last || new Error("no_tts");
 }
 
 // ---- Sécurité ----
@@ -117,7 +163,7 @@ async function callGemini(model, parts, key, { json = true, fast = false } = {})
 // 2) Limite de requêtes par appareil pour protéger la clé contre les abus.
 const HITS = new Map();
 function tooMany(ip) {
-  const now = Date.now(), win = 10 * 60 * 1000, max = 60;
+  const now = Date.now(), win = 10 * 60 * 1000, max = 200;
   const list = (HITS.get(ip) || []).filter((t) => now - t < win);
   list.push(now); HITS.set(ip, list);
   if (HITS.size > 5000) HITS.clear();
@@ -176,6 +222,20 @@ export default async function handler(req, res) {
         if (!t && FAST !== MODEL) t = await callGemini(MODEL, prompt, key, { json: false, fast: true });
         if (!t) throw new Error("empty translation");
         out = { text: t };
+        break;
+      }
+      case "tts": {
+        const text = String(body.text || "").slice(0, 1500);
+        if (!text) return res.status(400).json({ error: "no_text" });
+        out = await callTts(text, body.voice === "m" ? "m" : "f", key);
+        break;
+      }
+      case "transcribe": {
+        const audio = String(body.audio || "");
+        if (!audio || audio.length > 4300000) return res.status(400).json({ error: "bad_audio" });
+        const hint = String(body.hint || "").slice(0, 300);
+        const prompt = `Write exactly what the person says in this audio, in the language and script they speak (they may mix languages or speak a dialect: keep their words, Arabic in Arabic script). Fix obvious recognition mistakes, especially UAE names and places (${UAE.slice(0, 900)}). ${hint ? "They are answering this question: " + hint + "." : ""} If there is no speech, return an empty text. Return ONLY JSON: {"text":"..."}`;
+        out = await callGemini(FAST, [{ text: prompt }, { inline_data: { mime_type: "audio/wav", data: audio } }], key, { fast: true });
         break;
       }
       case "live_token": {
