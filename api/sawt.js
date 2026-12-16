@@ -40,6 +40,7 @@ const ANALYZE_PROMPT = (lang, today) => `You are Sawt, a voice assistant for peo
 Today is ${today}. The user has taken a photo of a document. Speak to them in ${L(lang)}.
 ${SPOKEN}
 Rules:
+- EVERY text field you write (explanation, highlights, what_to_do, details, steps, voice_explanation, questions…) is in the user's language. Only original_text, form_title and field labels stay in the document's language.
 - Short sentences (max 15 words), warm and respectful, like a helpful neighbour.
 - NEVER invent a number, date, name or amount that you cannot clearly see. If unsure, say so.
 - If the photo is blurry, cut or not a document, set "readable" to false and explain how to retake it.
@@ -61,7 +62,7 @@ Return ONLY JSON:
  "if_nothing": "one short sentence: what happens if they do nothing, or empty",
  "warning": "medical/legal/scam warning in user language, or empty",
  "voice_explanation": "what Sawt says aloud, in user language: 3 to 5 short sentences MAX. 1) what this paper is and who sent it, 2) the important things (the highlights), 3) what to do and by when. Nothing else: no reference numbers, no full reading of the page. End with a short offer like: Do you want more details?",
- "details": "the other useful details, 2 to 6 short sentences, in user language, said only if the user asks for more",
+ "details": "the other useful details, 2 to 6 short sentences, said only if the user asks for more. ALWAYS in the user's language (${L(lang)}), never in the document's language; numbers as digits",
  "steps": ["how to solve it, 2 to 5 short concrete steps in user language, e.g. open the official app or website, which menu, what to press, what to bring; the user always checks and confirms payments themselves"],
  "official_service": "one of: dubai_police, abudhabi_police, rta, icp, gdrfa_dubai, mohre, dewa, addc, dha, doh_abudhabi, tamm, moi, none — the official channel to solve it, or none",
  "original_text": "the important text of the document, in its ORIGINAL language (max 1200 characters)",
@@ -236,6 +237,21 @@ export default async function handler(req, res) {
         const hint = String(body.hint || "").slice(0, 300);
         const prompt = `Write exactly what the person says in this audio, in the language and script they speak (they may mix languages or speak a dialect: keep their words, Arabic in Arabic script). Fix obvious recognition mistakes, especially UAE names and places (${UAE.slice(0, 900)}). ${hint ? "They are answering this question: " + hint + "." : ""} If there is no speech, return an empty text. Return ONLY JSON: {"text":"..."}`;
         out = await callGemini(FAST, [{ text: prompt }, { inline_data: { mime_type: "audio/wav", data: audio } }], key, { fast: true });
+        break;
+      }
+      case "talk_token": {
+        // Conversation en direct (comme Haly) : jeton court, la vraie clé reste ici.
+        const now = Date.now(); let last = "";
+        for (const v of ["v1beta", "v1alpha"]) {
+          const r = await fetch(`https://generativelanguage.googleapis.com/${v}/auth_tokens`, { method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({ uses: 3, expireTime: new Date(now + 30 * 60000).toISOString(), newSessionExpireTime: new Date(now + 2 * 60000).toISOString() }) });
+          const d = await r.json().catch(() => ({}));
+          if (r.ok && d.name) { out = { token: d.name, models: [process.env.SAWT_LIVE_MODEL, process.env.GEMINI_LIVE_MODEL_TALK, "gemini-3.8-live", "gemini-3.1-flash-live-preview"].filter(Boolean) }; break; }
+          last = (d.error && d.error.message) || "token " + r.status;
+          if (r.status === 429) { const e = new Error(last); e.status = 429; throw e; }
+        }
+        if (!out) throw new Error(last || "token");
         break;
       }
       case "live_token": {
