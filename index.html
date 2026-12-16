@@ -171,25 +171,35 @@ nav button.on{color:var(--gold)}
 <!-- Résultat du papier -->
 <section id="sResult" class="screen">
   <h2><span class="tag" id="rType"></span></h2>
-  <div class="card"><div class="v" id="rExpl"></div></div>
   <div class="grid2">
     <div class="card" id="cTodo" style="margin:0"><div class="k" data-t="todoLbl"></div><div class="v" style="font-size:16px" id="rTodo"></div></div>
     <div class="card amber" id="cDeadline" style="margin:0"><div class="k" data-t="deadlineLbl"></div><div class="v big" id="rDeadline"></div></div>
   </div>
-  <div class="card" id="cSteps"><div class="k" data-t="howToFix"></div><ol id="rSteps" style="margin:0;padding-inline-start:22px;font-size:16px;line-height:1.55"></ol>
+  <div class="card warn" id="cWarn"><div class="k" data-t="warnLbl"></div><div class="v" style="font-size:16px" id="rWarn"></div></div>
+  <div class="center noprint">
+    <button class="mic" id="rMic" aria-label="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="soft" id="rMicLbl" style="font-size:15px;margin-top:-4px"></div>
+  </div>
+  <div class="card noprint" id="rTalk" hidden><div class="soft" id="rHeard" style="font-size:14px;margin-bottom:6px"></div><div class="v" id="rSaid" style="font-size:16px"></div></div>
+  <div class="row noprint" id="rChips" hidden style="margin-top:10px"></div>
+  <div class="card" id="rForm" hidden><table class="form" id="rFormTable"></table></div>
+  <div class="row noprint" style="margin-top:12px">
+    <button class="btn ghost" id="btnCal" data-t="calBtn"></button>
+    <button class="btn ghost" id="btnMsgR" data-t="msgBtn"></button>
+  </div>
+  <button class="btn gold noprint" style="width:100%;margin-top:12px" id="btnFill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="fillForm"></span></button>
+  <button class="btn quiet noprint" style="width:100%;margin-top:8px" id="btnWritten" data-t="seeWritten"></button>
+  <div id="rWritten" hidden>
+    <div class="card"><div class="v" id="rExpl"></div></div>
+    <div class="card" id="cSteps"><div class="k" data-t="howToFix"></div><ol id="rSteps" style="margin:0;padding-inline-start:22px;font-size:16px;line-height:1.55"></ol>
     <a class="btn ghost" id="btnOfficial" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none"></a>
     <p class="soft" style="font-size:13px;margin:10px 0 0" data-t="futureNote"></p></div>
-  <div class="card warn" id="cWarn"><div class="k" data-t="warnLbl"></div><div class="v" style="font-size:16px" id="rWarn"></div></div>
-  <div class="row noprint">
+    <div class="row noprint">
     <button class="btn ghost" id="btnRepeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="repeat"></span></button>
     <button class="btn ghost" id="btnOrig" data-t="readOriginal"></button>
   </div>
-  <button class="btn ghost noprint" style="width:100%;margin-top:12px" id="btnMore" data-t="moreDetails"></button>
-  <div class="card" id="cOrig" hidden><div class="orig-text" id="rOrig"></div></div>
-  <button class="btn gold noprint" style="width:100%;margin-top:12px" id="btnFill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="fillForm"></span></button>
-  <div class="row noprint" style="margin-top:10px">
-    <button class="btn ghost" id="btnCal" data-t="calBtn"></button>
-    <button class="btn ghost" id="btnMsgR" data-t="msgBtn"></button>
+    <button class="btn ghost noprint" style="width:100%;margin-top:12px" id="btnMore" data-t="moreDetails"></button>
+    <div class="card" id="cOrig" hidden><div class="orig-text" id="rOrig"></div></div>
   </div>
   <p class="center soft" style="font-size:14px" id="savedNote"></p>
 </section>
@@ -281,7 +291,7 @@ nav button.on{color:var(--gold)}
 </section>
 
 <!-- Erreur -->
-<section id="sErr" class="screen center"><p class="big" id="errMsg" style="margin-top:50px"></p><button class="btn gold" style="width:100%" data-go="sHome" data-t="tryAgain"></button></section>
+<section id="sErr" class="screen center"><p class="big" id="errMsg" style="margin-top:50px"></p><button class="btn gold" style="width:100%" id="btnRetry" data-t="tryAgain"></button></section>
 </main>
 
 <button id="btnStopVoice" class="noprint" hidden>■ <span data-t="stopVoice"></span></button>
@@ -350,15 +360,16 @@ const LS = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON
 Object.assign(S, LS.get("sawt", {}));
 const save = () => LS.set("sawt", { lang:S.lang, voice:S.voice, style:S.style, dialect:S.dialect });
 const $ = (id) => document.getElementById(id);
+const T_MORE2 = {"ar": {"seeWritten": "عرض كل المكتوب"}, "en": {"seeWritten": "Show everything written"}, "fr": {"seeWritten": "Voir tout l'écrit"}, "es": {"seeWritten": "Ver todo lo escrito"}, "hi": {"seeWritten": "सब लिखा हुआ दिखाएँ"}, "ur": {"seeWritten": "سب لکھا ہوا دکھائیں"}, "ml": {"seeWritten": "എഴുതിയതെല്ലാം കാണിക്കുക"}, "bn": {"seeWritten": "সব লেখা দেখান"}};
 const T_MORE = {"ar": {"stopVoice": "أوقف", "moreDetails": "تفاصيل أكثر", "noDetails": "هذا كل شيء مهم في هذه الورقة."}, "en": {"stopVoice": "Stop", "moreDetails": "More details", "noDetails": "That's everything important on this paper."}, "fr": {"stopVoice": "Arrêter", "moreDetails": "Plus de détails", "noDetails": "C'est tout ce qui est important sur ce papier."}, "es": {"stopVoice": "Parar", "moreDetails": "Más detalles", "noDetails": "Eso es todo lo importante de este papel."}, "hi": {"stopVoice": "रोकें", "moreDetails": "और जानकारी", "noDetails": "इस कागज़ में बस इतनी ही ज़रूरी बातें हैं।"}, "ur": {"stopVoice": "روکیں", "moreDetails": "مزید تفصیل", "noDetails": "اس کاغذ میں بس یہی اہم باتیں ہیں۔"}, "ml": {"stopVoice": "നിർത്തുക", "moreDetails": "കൂടുതൽ വിവരങ്ങൾ", "noDetails": "ഈ കടലാസിലെ പ്രധാന കാര്യങ്ങൾ ഇത്രയേ ഉള്ളൂ."}, "bn": {"stopVoice": "থামুন", "moreDetails": "আরও বিস্তারিত", "noDetails": "এই কাগজের গুরুত্বপূর্ণ কথা এটুকুই।"}};
-Object.keys(T_MORE).forEach((l) => { if (T[l]) Object.assign(T[l], T_MORE[l]); });
+Object.keys(T_MORE).forEach((l) => { if (T[l]) Object.assign(T[l], T_MORE[l], T_MORE2[l]); });
 const Lg = (c) => LANGS.find((l) => l.c === (c || S.lang)) || LANGS[1];
 const t = (k) => (T[S.lang] || T.en)[k] || T.en[k] || k;
 const recLang = (c) => (c || S.lang) === "ar" && S.style === "dialect" ? (DIALS.find(d => d.c === S.dialect) || DIALS[0]).rec : Lg(c).rec;
 if (!["gulf","egy","lev","dz"].includes(S.dialect)) S.dialect = "gulf";
 
 function show(id) {
-  if (id !== S.screen) { stopListen(); if (typeof liveSess !== "undefined" && liveSess) liveSess.close(); }
+  if (id !== S.screen) { stopListen(); if (TALK && TALK.on) talkStop(true); if (typeof liveSess !== "undefined" && liveSess) liveSess.close(); }
   S.screen = id;
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === id || (b.dataset.go === "sHome" && ["sResult","sAsk","sReview","sDone","sWork","sErr","sMsg"].includes(id))));
@@ -577,7 +588,8 @@ function setOrb(state) {
   $("orbHint").textContent = SR ? t("tapHint") : t("noMic");
 }
 let heard = "";
-$("orb").onclick = () => {
+$("orb").onclick = () => { if (TALK.on) { talkStop(); return; } homeTalk(); };
+function homeListenOld() {
   $("replyCard").hidden = true;
   listen("home", recLang(), (txt, live) => {
     setOrb("live"); $("talkBox").hidden = false; heard = txt; $("heardHome").textContent = txt || "…";
@@ -587,7 +599,7 @@ $("orb").onclick = () => {
     heard = txt; $("heardHome").textContent = txt; $("talkBox").hidden = !txt;
     if (txt) sendHome();   // envoi automatique dès qu'on a fini de parler
   });
-};
+}
 $("btnCloseReply").onclick = () => { stopSpeak(); $("replyCard").hidden = true; $("replyText").textContent = ""; $("talkBox").hidden = true; $("heardHome").textContent = ""; };
 $("btnHearBack").onclick = () => speak($("heardHome").textContent);
 $("btnCancelTalk").onclick = () => { stopListen(); setOrb("idle"); $("talkBox").hidden = true; heard = ""; };
@@ -654,20 +666,25 @@ async function api(payload) {
   if (!r.ok || !j.ok) { const e = new Error(j.error || "error"); e.code = j.error; throw e; }
   return j.result;
 }
-function fail(e) { const m = e && e.code === "busy" ? t("errBusy") : t("errGen"); $("errMsg").textContent = m; show("sErr"); speak(m); }
+function fail(e) { S.retryPhoto = false; fail2(e); }
+function fail2(e) { const m = e && e.code === "busy" ? t("errBusy") : t("errGen"); $("errMsg").textContent = m; show("sErr"); speak(m); }
 async function onPhoto(file) {
   if (!file) return;
+  S.lastFile = file;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e){}   // le son est prêt pour la conversation
   stopSpeak(); $("workMsg").textContent = t("working"); show("sWork"); speak(t("working"));
   try {
-    const d = await api({ action:"analyze", image: await shrink(file), mime:"image/jpeg" });
+    const img = await shrink(file);
+    let d; try { d = await api({ action:"analyze", image: img, mime:"image/jpeg" }); }
+    catch (e1) { if (e1.code === "busy") throw e1; d = await api({ action:"analyze", image: img, mime:"image/jpeg" }); }   // 2e essai tout seul
     S.doc = d; S.idx = 0; S.answers = []; S.final = null;
-    if (!d.readable) { $("errMsg").textContent = d.retake_advice || t("errGen"); show("sErr"); speak(d.retake_advice); return; }
+    if (!d.readable) { S.retryPhoto = false; $("errMsg").textContent = d.retake_advice || t("errGen"); show("sErr"); speak(d.retake_advice); return; }
     const p = papers(); d.id = Date.now(); d.done = false;
-    p.unshift({ id:d.id, doc_type:d.doc_type, issuer:d.issuer, category:d.category, deadline:d.deadline, deadline_iso:d.deadline_iso, what_to_do:d.what_to_do, explanation:d.explanation, details:d.details || "", highlights:d.highlights || [], done:false });
+    p.unshift({ id:d.id, doc_type:d.doc_type, issuer:d.issuer, category:d.category, deadline:d.deadline, deadline_iso:d.deadline_iso, what_to_do:d.what_to_do, explanation:d.explanation, details:d.details || "", highlights:d.highlights || [], doc: Object.assign({}, d), done:false });
     savePapers(p.slice(0, 100));
     logChat("paper", d.doc_type, [d.explanation, d.what_to_do, d.deadline].filter(Boolean).join("\n"));
     renderResult();
-  } catch (e) { fail(e); }
+  } catch (e) { fail2(e); S.retryPhoto = true; }
 }
 const OFFICIAL = {
   dubai_police:["Dubai Police","https://www.dubaipolice.gov.ae"], abudhabi_police:["Abu Dhabi Police","https://www.adpolice.gov.ae"],
@@ -677,7 +694,7 @@ const OFFICIAL = {
   tamm:["TAMM","https://www.tamm.abudhabi"], moi:["MOI UAE","https://moi.gov.ae"],
 };
 const setCard = (cid, tid, v) => { $(cid).hidden = !v; $(tid).textContent = v || ""; };
-function renderResult() {
+function renderResult(quiet) {
   const d = S.doc;
   $("rType").textContent = [d.doc_type, d.issuer].filter(Boolean).join(" · ");
   $("rExpl").textContent = d.explanation || "";
@@ -697,13 +714,17 @@ function renderResult() {
   $("btnFill").hidden = !(d.has_form && d.fields && d.fields.length);
   $("btnCal").hidden = !d.deadline_iso;
   $("savedNote").textContent = t("saved");
-  show("sResult"); speakResult();
+  $("rTalk").hidden = true; $("rChips").hidden = true; $("rForm").hidden = true; $("rWritten").hidden = true; setTalkUI("off");
+  show("sResult");
+  if (!quiet) paperTalk(true);
 }
 function fmtDate(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
   const d = new Date(iso + "T12:00:00"); if (isNaN(d)) return "";
   try { return d.toLocaleDateString(Lg().rec, { day:"numeric", month:"long", year:"numeric" }); } catch(e) { return iso; }
 }
+$("btnRetry").onclick = () => { stopSpeak(); if (S.lastFile && S.retryPhoto) onPhoto(S.lastFile); else show("sHome"); };
+$("btnWritten").onclick = () => { $("rWritten").hidden = !$("rWritten").hidden; };
 $("btnMore").onclick = () => { const d = S.doc || {}; speak(d.details || t("noDetails")); };
 function speakResult() {
   const d = S.doc;
@@ -790,6 +811,270 @@ function fillTable(tid, tbid) {
     a.textContent = v.label; b.textContent = v.value || "—"; b.style.unicodeBidi = "plaintext";
     if (v.unsure || !v.value) { const s = document.createElement("div"); s.className = "unsure"; s.textContent = "⚠ " + t("unsure"); b.appendChild(s); }
     tr.append(a, b); tb.appendChild(tr);
+  });
+}
+
+/* ---------- Conversation en direct (Gemini Live, comme Haly) : Sawt écoute et parle en même temps ----------
+   Utilisée pour : le papier (après la photo), l'accueil, et le traducteur. Si le direct ne marche pas,
+   Sawt reprend l'ancienne méthode (enregistrer → comprendre → répondre). */
+var TALK = { ws:null, on:false, ready:false, stream:null, src:null, proc:null, playAt:0, sources:[], userTxt:"", botTxt:"",
+  newTurn:true, seq:0, lastAct:0, idle:null, cfg:null, why:"" };
+const TALK_LANG = { ar:"Arabic", en:"English", fr:"French", es:"Spanish", hi:"Hindi", ur:"Urdu", ml:"Malayalam", bn:"Bengali" };
+const langName = (c) => TALK_LANG[c] || "English";
+const talkB64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+function talkStyle() {
+  const c = S.lang;
+  if (c === "ar") return S.style === "dialect" ? "Arabic, in the user's dialect (" + ((DIALS.find((d) => d.c === S.dialect) || DIALS[0]).name) + "), warm and simple"
+                                               : "simple, warm Modern Standard Arabic that everyone understands (no Egyptian or other dialect words)";
+  return langName(c) + ", simple everyday words";
+}
+const SAWT_RULES = () => `You are Sawt ("voice" in Arabic), a warm, patient voice assistant in the UAE for people who cannot read well or cannot read the language of their papers. Many users are older people.
+ALWAYS speak ${talkStyle()}, from the first word, even if the user mixes languages or dialects (darija, Gulf, Egyptian, French, English…): it is always the user, understand them and answer.
+Talk like a kind friend, never like a robot reading a page: short natural sentences, one idea at a time, then let them answer. Say dates naturally ("15 January", no year if it is this year or next year) and amounts simply ("500 dirhams"). Never read reference numbers, codes or long lists unless asked. Numbers and details ALWAYS in the user's language.
+You never pay, sign or send anything: the user checks and does it. Medical papers: they must check with the pharmacist or doctor. Legal papers: advise asking a professional. Never invent anything you cannot see.
+BACKGROUND NOISE: only a TV or distant voices clearly not talking to you are ignored. When in doubt, it is the user: answer.`;
+function talkAudioMsg(p) {
+  const rate = Number(((p.mimeType || "").match(/rate=(\d+)/) || [])[1]) || 24000;
+  const bin = atob(p.data), n = bin.length >> 1, f = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; f[i] = v / 32768; }
+  const buf = actx.createBuffer(1, n, rate); buf.getChannelData(0).set(f);
+  const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination);
+  const at = Math.max(actx.currentTime + 0.04, TALK.playAt); s.start(at); TALK.playAt = at + buf.duration;
+  TALK.sources.push(s); s.onended = () => { TALK.sources = TALK.sources.filter((x) => x !== s); };
+  TALK.lastAct = Date.now();
+}
+function talkHush() { TALK.sources.forEach((s) => { try { s.stop(); } catch(e){} }); TALK.sources = []; TALK.playAt = 0; }
+function talkSend(o) { if (TALK.ws && TALK.ws.readyState === 1) TALK.ws.send(JSON.stringify(o)); }
+function talkTurnStart() {
+  if (!TALK.newTurn) return;
+  TALK.newTurn = false; TALK.userTxt = ""; TALK.botTxt = ""; TALK.seq++;
+  TALK.cfg && TALK.cfg.onTurnStart && TALK.cfg.onTurnStart();
+}
+async function talkMsg(ev) {
+  let raw = ev.data; if (typeof raw !== "string") raw = await (raw.text ? raw.text() : new Response(raw).text());
+  let m; try { m = JSON.parse(raw); } catch(e) { return; }
+  const cfg = TALK.cfg || {};
+  if (m.setupComplete) { TALK.ready = true; TALK.onReady && TALK.onReady(); return; }
+  if (m.toolCall && m.toolCall.functionCalls) {
+    talkTurnStart();
+    const responses = m.toolCall.functionCalls.map((fc) => { let r; try { r = cfg.onTool ? cfg.onTool(fc) : { ok:false }; } catch(e) { r = { ok:false, error:String(e.message || e) }; } return { id: fc.id, name: fc.name, response: r || { ok:true } }; });
+    talkSend({ toolResponse: { functionResponses: responses } }); return;
+  }
+  const sc = m.serverContent; if (!sc) return;
+  if (sc.inputTranscription && sc.inputTranscription.text) { talkTurnStart(); TALK.userTxt += sc.inputTranscription.text; TALK.lastAct = Date.now(); cfg.onUser && cfg.onUser(TALK.userTxt.trim()); }
+  if (sc.interrupted) talkHush();
+  if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach((p) => { if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || "audio")) { talkTurnStart(); talkAudioMsg(p.inlineData); } });
+  if (sc.outputTranscription && sc.outputTranscription.text) { talkTurnStart(); TALK.botTxt += sc.outputTranscription.text; cfg.onBot && cfg.onBot(TALK.botTxt.trim()); }
+  if (sc.turnComplete) { TALK.newTurn = true; cfg.onTurnEnd && cfg.onTurnEnd(TALK.userTxt.trim(), TALK.botTxt.trim()); }
+}
+function talkMic() {
+  const rate = actx.sampleRate, ratio = rate / 16000;
+  TALK.src = actx.createMediaStreamSource(TALK.stream); TALK.proc = actx.createScriptProcessor(4096, 1, 1);
+  TALK.proc.onaudioprocess = (e) => {
+    if (!TALK.ready) return;
+    const d = e.inputBuffer.getChannelData(0), n = Math.floor(d.length / ratio), pcm = new Int16Array(n);
+    let s2 = 0;
+    for (let i = 0; i < n; i++) { const a = Math.floor(i * ratio), b = Math.floor((i + 1) * ratio); let s = 0; for (let j = a; j < b; j++) s += d[j]; const v = s / (b - a); s2 += v * v; pcm[i] = Math.max(-1, Math.min(1, v)) * 0x7fff; }
+    if (Math.sqrt(s2 / n) > 0.02) TALK.lastAct = Date.now();
+    talkSend({ realtimeInput: { audio: { data: talkB64(new Uint8Array(pcm.buffer)), mimeType: "audio/pcm;rate=16000" } } });
+  };
+  TALK.src.connect(TALK.proc); TALK.proc.connect(actx.destination);
+  clearInterval(TALK.idle);
+  TALK.idle = setInterval(() => { if (TALK.on && Date.now() - TALK.lastAct > 45000 && actx.currentTime > TALK.playAt) talkStop(); }, 2000);   // 45 s sans parler : on raccroche
+}
+function talkConnect(token, model, url, lite) {
+  return new Promise((ok, ko) => {
+    let done = false; const ws = new WebSocket(url + encodeURIComponent(token));
+    const fail = (why) => { if (done) return; done = true; try { ws.close(); } catch(e){} ko(new Error(why)); };
+    const timer = setTimeout(() => fail("timeout"), 9000);
+    TALK.ws = ws; TALK.ready = false;
+    TALK.onReady = () => { if (done) return; done = true; clearTimeout(timer); ok(ws); };
+    const cfg = TALK.cfg;
+    ws.onopen = () => ws.send(JSON.stringify({ setup: {
+      model: "models/" + model,
+      generationConfig: { responseModalities: ["AUDIO"], temperature: 0.5,
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice === "m" ? "Charon" : "Aoede" } } } },
+      systemInstruction: { parts: [{ text: cfg.prompt() }] },
+      ...(cfg.tools ? { tools: cfg.tools } : {}),
+      inputAudioTranscription: {}, outputAudioTranscription: {},
+      realtimeInputConfig: { automaticActivityDetection: lite ? { silenceDurationMs: 1500 } : { prefixPaddingMs: 200, endOfSpeechSensitivity: "END_SENSITIVITY_LOW", silenceDurationMs: cfg.silence || 1500 } },
+    } }));
+    ws.onmessage = talkMsg;
+    ws.onerror = () => fail("ws_error");
+    ws.onclose = (ev) => { clearTimeout(timer); TALK.closeInfo = "(" + ev.code + (ev.reason ? " " + ev.reason : "") + ")"; if (!done) fail("closed"); else if (TALK.ws === ws && TALK.on) talkStop(); };
+  });
+}
+// Démarre une conversation. cfg = { prompt(), tools?, onTool?, onUser?, onBot?, onTurnStart?, onTurnEnd?, onState?, kick?, fallback? }
+async function talkStart(cfg) {
+  talkStop(true); stopSpeak(); stopListen();
+  TALK.cfg = cfg; TALK.on = true; cfg.onState && cfg.onState("connecting");
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state !== "running") await actx.resume();
+    TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+  } catch(e) { talkStop(true); cfg.onState && cfg.onState("off"); cfg.fallback && cfg.fallback("mic"); return false; }
+  TALK.newTurn = true; TALK.userTxt = ""; TALK.botTxt = ""; TALK.lastAct = Date.now();
+  let connected = false; TALK.why = "";
+  if (!DEMO) try {
+    const r = await api({ action:"talk_token" });
+    const urls = ["wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=",
+                  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token="];
+    outer: for (const model of (r.models || [])) for (const u of urls) for (const lite of [false, true]) {
+      if (!TALK.on || TALK.cfg !== cfg) return false;
+      try { await talkConnect(r.token, model, u, lite); connected = true; break outer; } catch(e) { TALK.why = model + " " + (e.message || e) + " " + (TALK.closeInfo || ""); }
+    }
+  } catch(e) { TALK.why = String(e.code || e.message || e); }
+  if (!TALK.on || TALK.cfg !== cfg) return false;
+  if (!connected) { talkStop(true); cfg.onState && cfg.onState("off"); console.warn("Sawt direct:", TALK.why); cfg.fallback && cfg.fallback("live"); return false; }
+  talkMic(); cfg.onState && cfg.onState("on");
+  if (cfg.kick) talkSend({ clientContent: { turns: [{ role:"user", parts:[{ text: cfg.kick }] }], turnComplete: true } });
+  return true;
+}
+function talkStop(quiet) {
+  const was = TALK.on, cfg = TALK.cfg;
+  TALK.on = false; TALK.ready = false; clearInterval(TALK.idle);
+  const ws = TALK.ws; TALK.ws = null; if (ws) { try { ws.close(); } catch(e){} }
+  try { TALK.proc && TALK.proc.disconnect(); TALK.src && TALK.src.disconnect(); } catch(e){}
+  if (TALK.stream) TALK.stream.getTracks().forEach((tr) => tr.stop()); TALK.stream = null; TALK.proc = null; TALK.src = null;
+  talkHush();
+  if (was && cfg && cfg.onState) cfg.onState("off");
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && TALK.on) talkStop(); });
+
+/* ---------- Le papier : on en parle à la voix ---------- */
+function paperPrompt() {
+  const d = S.doc || {};
+  const fields = (d.has_form && Array.isArray(d.fields) ? d.fields : []).map((f) => ({ id:f.id, label:f.label, question:f.question, kind:f.kind, options:f.options }));
+  const prof = profile();
+  return SAWT_RULES() + `
+
+THE PAPER the user just showed you (JSON): ${JSON.stringify({ type:d.doc_type, issuer:d.issuer, explanation:d.explanation, highlights:d.highlights, what_to_do:d.what_to_do, deadline:d.deadline_iso || d.deadline, if_nothing:d.if_nothing, warning:d.warning, details:d.details, steps:d.steps, original_text:(d.original_text || "").slice(0, 1500), original_language:d.original_language }).slice(0, 6000)}
+${fields.length ? "THE FORM to fill (fields): " + JSON.stringify(fields).slice(0, 3000) : "There is no form to fill on this paper."}
+What Sawt already knows about the user: ${JSON.stringify(prof).slice(0, 600)}
+
+HOW YOU WORK:
+- First, explain the paper in 3 to 5 short sentences: what it is and who sent it, the important things (amounts, deadline, what is in red or marked important), and what to do. Then ask ONE short question: ${fields.length ? '"Do you want me to fill the form with you, or more details?"' : '"Do you want more details?"'}
+- More details: give them briefly, in the user's language. If they want to see it written, call show_written.
+- FILLING THE FORM by voice: call start_form, then ask the field questions ONE at a time, in order, simply. After each answer, call set_field with the value written as it must appear on the form (in the form's language: ${d.original_language || "the form's language"}; numbers as digits; dates DD/MM/YYYY). Use what you already know about the user (ask to confirm). If they don't know, skip it. When all fields are done, call finish_form: the app shows everything for checking.
+- Reminder for the deadline: call add_reminder (a button appears; tell them to tap it).
+- A message to send (to the school, office, employer…): ask what they want to say, then call prepare_message with their request.
+- Official website: call open_official (a button appears).
+- Another paper: call new_photo (buttons appear).
+Only say a button is on the screen after calling the tool. Keep every answer short.`;
+}
+const PAPER_TOOLS = [{ functionDeclarations: [
+  { name:"start_form", description:"Start filling the paper's form by voice.", parameters:{ type:"OBJECT", properties:{} } },
+  { name:"set_field", description:"Save the user's answer for one form field.", parameters:{ type:"OBJECT", properties:{ id:{ type:"STRING" }, value:{ type:"STRING" } }, required:["id","value"] } },
+  { name:"finish_form", description:"All answers are given: show the filled form for checking.", parameters:{ type:"OBJECT", properties:{} } },
+  { name:"show_written", description:"Show the written details and the original text on the screen.", parameters:{ type:"OBJECT", properties:{} } },
+  { name:"add_reminder", description:"Show the button to add the deadline to the phone calendar.", parameters:{ type:"OBJECT", properties:{} } },
+  { name:"prepare_message", description:"Prepare a message for the user to send (they check and send it themselves).", parameters:{ type:"OBJECT", properties:{ request:{ type:"STRING", description:"what the user wants to say, in their words" } }, required:["request"] } },
+  { name:"open_official", description:"Show the button to open the official website or app for this paper.", parameters:{ type:"OBJECT", properties:{} } },
+  { name:"new_photo", description:"Show the buttons to take or choose another paper.", parameters:{ type:"OBJECT", properties:{} } },
+] }];
+function rChips(list) { const box = $("rChips"); box.innerHTML = ""; list.forEach((el) => box.appendChild(el)); box.hidden = !list.length; }
+function rChip(label, fn, href) {
+  const b = document.createElement(href ? "a" : "button"); b.className = "btn gold"; b.textContent = label;
+  if (href) { b.href = href; b.target = "_blank"; b.rel = "noopener"; b.style.textDecoration = "none"; } else b.onclick = fn;
+  return b;
+}
+function paperTool(fc) {
+  const a = fc.args || {}, d = S.doc || {};
+  switch (fc.name) {
+    case "start_form": S.answers = (d.fields || []).map((f) => ({ id:f.id, label:f.label, answer:"" })); renderFormLive(); return { ok:true, fields:(d.fields || []).map((f) => f.id + ": " + f.question) };
+    case "set_field": { const i = (d.fields || []).findIndex((f) => f.id === a.id); if (i < 0) return { ok:false, error:"unknown field id" };
+      S.answers = S.answers && S.answers.length ? S.answers : (d.fields || []).map((f) => ({ id:f.id, label:f.label, answer:"" }));
+      S.answers[i] = { id:a.id, label:d.fields[i].label, answer:String(a.value || "") }; renderFormLive();
+      const left = (d.fields || []).filter((f, k) => !(S.answers[k] && S.answers[k].answer)).map((f) => f.id);
+      return { ok:true, still_empty: left }; }
+    case "finish_form": setTimeout(() => { talkStop(true); finalize(); }, 1800); return { ok:true, note:"The filled form is now shown for checking. Tell the user in one short sentence." };
+    case "show_written": $("rWritten").hidden = false; $("rWritten").scrollIntoView({ behavior:"smooth" }); return { ok:true };
+    case "add_reminder": if (!d.deadline_iso) return { ok:false, error:"no deadline on this paper" }; rChips([rChip(t("calBtn"), addToCalendar)]); return { ok:true, shown:true };
+    case "prepare_message": setTimeout(() => { talkStop(true); openMsg("sResult"); $("msgReq").value = a.request || ""; if (a.request) makeMsg(); }, 1500); return { ok:true, note:"The message screen opens; the user checks and sends it." };
+    case "open_official": { const off = OFFICIAL[d.official_service]; if (!off) return { ok:false, error:"no official website known for this paper" }; rChips([rChip(t("openOfficial") + off[0], null, off[1])]); return { ok:true, shown:true }; }
+    case "new_photo": rChips([rChip(t("takePhoto"), () => $("fileCam").click()), rChip(t("gallery"), () => $("fileGal").click())]); return { ok:true, shown:true };
+  }
+  return { ok:false, error:"unknown tool" };
+}
+function renderFormLive() {
+  const d = S.doc || {}, box = $("rForm"); box.hidden = false; const tb = $("rFormTable"); tb.innerHTML = "";
+  (d.fields || []).forEach((f, i) => { const tr = document.createElement("tr"), x = document.createElement("td"), y = document.createElement("td");
+    x.textContent = f.label; y.textContent = (S.answers[i] && S.answers[i].answer) || "…"; y.style.unicodeBidi = "plaintext"; tr.append(x, y); tb.appendChild(tr); });
+}
+function setTalkUI(state) {
+  const on = state === "on" || state === "connecting";
+  $("rMic").classList.toggle("live", on); $("rMicLbl").textContent = state === "connecting" ? t("working") : on ? t("listening") : t("tapOnce");
+}
+function paperTalk(explain) {
+  const d = S.doc || {};
+  return talkStart({
+    prompt: paperPrompt, tools: PAPER_TOOLS, onTool: paperTool,
+    onState: setTalkUI,
+    onTurnStart: () => { $("rTalk").hidden = false; $("rHeard").textContent = ""; $("rSaid").textContent = ""; },
+    onUser: (x) => { $("rTalk").hidden = false; $("rHeard").textContent = x; },
+    onBot: (x) => { $("rTalk").hidden = false; $("rSaid").textContent = x; },
+    kick: explain ? "(The user just took the photo. Explain the paper now, then ask your one question.)" : "(The user opened this saved paper again. Say in one short sentence what it is and when the deadline is, then ask how you can help.)",
+    fallback: () => { if (explain) speakResult(); },
+  });
+}
+$("rMic").onclick = () => {
+  if (TALK.on && TALK.cfg && TALK.cfg.onTool === paperTool) { talkStop(); return; }
+  paperTalk(false);
+};
+
+/* ---------- Accueil : parler à Sawt en direct ---------- */
+const HOME_TOOLS = [{ functionDeclarations: [
+  { name:"show_photo_buttons", description:"The user wants to read a paper: show the buttons to take or choose a photo.", parameters:{ type:"OBJECT", properties:{} } },
+  { name:"open_screen", description:"Open a screen of the app.", parameters:{ type:"OBJECT", properties:{ screen:{ type:"STRING", enum:["papers","interpreter"] } }, required:["screen"] } },
+] }];
+function homePrompt() {
+  const sum = papers().filter((p) => !p.done).map((p) => `${p.doc_type} (${p.issuer || ""}) deadline ${p.deadline_iso || p.deadline || "none"}: ${p.what_to_do || ""}`).join(" | ");
+  return SAWT_RULES() + `
+You help with: explaining official papers (the user must take a PHOTO of the paper: call show_photo_buttons), filling forms by voice, interpreting face to face (open_screen interpreter), remembering deadlines.
+Papers the user already saved: ${sum || "none"}. If they ask about them, answer briefly; to see them, open_screen papers.
+Answer in 1 to 3 short spoken sentences.`;
+}
+function homeTalk() {
+  return talkStart({
+    prompt: homePrompt, tools: HOME_TOOLS,
+    onTool: (fc) => {
+      if (fc.name === "show_photo_buttons") { $("btnCam").animate([{ transform:"scale(1)" },{ transform:"scale(1.08)" },{ transform:"scale(1)" }], { duration:700, iterations:3 }); return { ok:true, note:"The photo buttons are under the microphone: tell the user to tap one." }; }
+      if (fc.name === "open_screen") { const s = fc.args && fc.args.screen === "interpreter" ? "sInterp" : "sPapers"; setTimeout(() => { talkStop(true); show(s); }, 1500); return { ok:true }; }
+      return { ok:false };
+    },
+    onState: (st) => setOrb(st === "on" || st === "connecting" ? "live" : "idle"),
+    onTurnStart: () => { $("talkBox").hidden = false; $("heardHome").textContent = ""; $("replyCard").hidden = true; },
+    onUser: (x) => { $("talkBox").hidden = false; $("heardHome").textContent = x; },
+    onBot: (x) => { $("replyCard").hidden = false; $("replyText").textContent = x; },
+    onTurnEnd: (u, b) => { if (u || b) logChat("voice", (u || b).slice(0, 60), (u ? "🗣 " + u + "\n\n" : "") + b); },
+    fallback: () => homeListenOld(),
+  });
+}
+
+/* ---------- Traducteur en direct ---------- */
+const hasArabicScript = (s) => /[\u0600-\u06FF]/.test(s);
+const SCRIPT = { ar:/[\u0600-\u06FF]/, ur:/[\u0600-\u06FF]/, hi:/[\u0900-\u097F]/, ml:/[\u0D00-\u0D7F]/, bn:/[\u0980-\u09FF]/ };
+function sideOf(text, me, them) {          // dans quelle moitié afficher une phrase ? (d'après l'écriture)
+  const rm = SCRIPT[me], rt = SCRIPT[them];
+  if (rm && rm.test(text) && !(rt && rt === rm)) return "me";
+  if (rt && rt.test(text) && !(rm && rm === rt)) return "them";
+  if (rm && !rm.test(text)) return "them";
+  if (rt && !rt.test(text)) return "me";
+  return null;
+}
+function interpLive() {
+  const me = $("langMe").value, them = $("langThem").value;
+  let lastSide = "me";
+  return talkStart({
+    prompt: () => `You are a live interpreter between two people: one speaks ${langName(me)}, the other speaks ${langName(them)}.
+When you hear ${langName(me)}, say the translation in ${langName(them)}. When you hear ${langName(them)}, say the translation in ${langName(me)}.
+ONLY translate, right away, keeping the meaning and the tone, in natural spoken words. Never answer the question yourself, never add comments, never say "they said". If you hear a dialect (darija, Gulf, Egyptian…), understand it.`,
+    silence: 900,
+    onState: (st) => { const on = st === "on" || st === "connecting"; $("micMe").classList.toggle("live", on); $("micThem").classList.toggle("live", on); $("statusMe").textContent = st === "connecting" ? "…" : on ? "●" : ""; },
+    onUser: (x) => { const s = sideOf(x, me, them) || lastSide; lastSide = s; $(s === "me" ? "sayMe" : "sayThem").textContent = x; },
+    onBot: (x) => { const s = lastSide === "me" ? "them" : "me"; $(s === "me" ? "sayMe" : "sayThem").textContent = x; $(s === "me" ? "origMe" : "origThem").textContent = ""; },
+    onTurnEnd: (u, b) => { if (u && b) logChat("interp", Lg(me).name + " ⇄ " + Lg(them).name, u + "\n→ " + b); },
+    fallback: () => { $("statusMe").textContent = ""; interpTurnSimple("me"); },
   });
 }
 
@@ -926,8 +1211,8 @@ $("btnClearInterp").onclick = () => {
   $("micMe").classList.remove("live"); $("micThem").classList.remove("live");
   initInterp();
 };
-$("micMe").onclick = () => interpTurn("me");
-$("micThem").onclick = () => interpTurn("them");
+$("micMe").onclick = () => { if (TALK.on) { talkStop(); return; } if (DEMO) interpTurn("me"); else interpLive(); };
+$("micThem").onclick = () => { if (TALK.on) { talkStop(); return; } if (DEMO) interpTurn("them"); else interpLive(); };
 
 /* ---------- Supprimer (2 touches pour éviter les erreurs) ---------- */
 function delButton(onDelete) {
@@ -961,7 +1246,10 @@ function renderPapers() {
       it.querySelector("b").textContent = x.doc_type + (x.issuer ? " · " + x.issuer : "");
       it.querySelector("span").textContent = x.what_to_do || "";
       it.querySelector(".w").textContent = x.done ? "✓" : when(daysTo(x.deadline_iso)) || x.deadline || "";
-      it.onclick = () => speak([x.doc_type, x.explanation, x.what_to_do, x.deadline ? t("deadlineLbl") + ": " + x.deadline : ""].filter(Boolean).join(". "));
+      it.onclick = () => {
+        if (x.doc) { S.doc = Object.assign({}, x.doc, { id:x.id }); S.answers = []; S.final = null; renderResult(true); paperTalk(false); }
+        else speak([x.doc_type, x.explanation, x.what_to_do, x.deadline ? t("deadlineLbl") + ": " + x.deadline : ""].filter(Boolean).join(". "));
+      };
       if (!x.done) {
         const b = document.createElement("button"); b.className = "btn ghost"; b.style.minHeight = "40px"; b.style.fontSize = "13px"; b.textContent = t("markDone");
         b.onclick = (ev) => { ev.stopPropagation(); const all = papers(); const f = all.find(y => y.id === x.id); if (f) f.done = true; savePapers(all); renderPapers(); };
