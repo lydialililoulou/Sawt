@@ -37,6 +37,8 @@ h2{font-size:22px;margin:8px 0 10px}
 .center{text-align:center}
 .heard{min-height:54px;background:var(--card2);border:1px dashed var(--gold);border-radius:16px;padding:12px 14px;font-size:19px;line-height:1.45;margin:10px 0;unicode-bidi:plaintext}
 .row{display:flex;gap:10px}.row>*{flex:1}
+[hidden]{display:none!important}
+#btnStopVoice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:700;background:#E8C48A;color:#13231F;box-shadow:0 6px 20px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px}
 .btn{border:0;border-radius:18px;min-height:58px;padding:12px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 .btn svg{width:22px;height:22px;flex:none}
 .gold{background:var(--gold);color:#0B1F1C}
@@ -182,6 +184,7 @@ nav button.on{color:var(--gold)}
     <button class="btn ghost" id="btnRepeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="repeat"></span></button>
     <button class="btn ghost" id="btnOrig" data-t="readOriginal"></button>
   </div>
+  <button class="btn ghost noprint" style="width:100%;margin-top:12px" id="btnMore" data-t="moreDetails"></button>
   <div class="card" id="cOrig" hidden><div class="orig-text" id="rOrig"></div></div>
   <button class="btn gold noprint" style="width:100%;margin-top:12px" id="btnFill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="fillForm"></span></button>
   <div class="row noprint" style="margin-top:10px">
@@ -281,6 +284,7 @@ nav button.on{color:var(--gold)}
 <section id="sErr" class="screen center"><p class="big" id="errMsg" style="margin-top:50px"></p><button class="btn gold" style="width:100%" data-go="sHome" data-t="tryAgain"></button></section>
 </main>
 
+<button id="btnStopVoice" class="noprint" hidden>■ <span data-t="stopVoice"></span></button>
 <nav class="noprint" id="nav">
   <button data-go="sHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span data-t="tabHome"></span></button>
   <button data-go="sPapers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span data-t="tabPapers"></span></button>
@@ -346,6 +350,8 @@ const LS = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON
 Object.assign(S, LS.get("sawt", {}));
 const save = () => LS.set("sawt", { lang:S.lang, voice:S.voice, style:S.style, dialect:S.dialect });
 const $ = (id) => document.getElementById(id);
+const T_MORE = {"ar": {"stopVoice": "أوقف", "moreDetails": "تفاصيل أكثر", "noDetails": "هذا كل شيء مهم في هذه الورقة."}, "en": {"stopVoice": "Stop", "moreDetails": "More details", "noDetails": "That's everything important on this paper."}, "fr": {"stopVoice": "Arrêter", "moreDetails": "Plus de détails", "noDetails": "C'est tout ce qui est important sur ce papier."}, "es": {"stopVoice": "Parar", "moreDetails": "Más detalles", "noDetails": "Eso es todo lo importante de este papel."}, "hi": {"stopVoice": "रोकें", "moreDetails": "और जानकारी", "noDetails": "इस कागज़ में बस इतनी ही ज़रूरी बातें हैं।"}, "ur": {"stopVoice": "روکیں", "moreDetails": "مزید تفصیل", "noDetails": "اس کاغذ میں بس یہی اہم باتیں ہیں۔"}, "ml": {"stopVoice": "നിർത്തുക", "moreDetails": "കൂടുതൽ വിവരങ്ങൾ", "noDetails": "ഈ കടലാസിലെ പ്രധാന കാര്യങ്ങൾ ഇത്രയേ ഉള്ളൂ."}, "bn": {"stopVoice": "থামুন", "moreDetails": "আরও বিস্তারিত", "noDetails": "এই কাগজের গুরুত্বপূর্ণ কথা এটুকুই।"}};
+Object.keys(T_MORE).forEach((l) => { if (T[l]) Object.assign(T[l], T_MORE[l]); });
 const Lg = (c) => LANGS.find((l) => l.c === (c || S.lang)) || LANGS[1];
 const t = (k) => (T[S.lang] || T.en)[k] || T.en[k] || k;
 const recLang = (c) => (c || S.lang) === "ar" && S.style === "dialect" ? (DIALS.find(d => d.c === S.dialect) || DIALS[0]).rec : Lg(c).rec;
@@ -394,34 +400,127 @@ function pickVoice(c) {
   if (exact) return { v:exact, pitch:1 };
   return { v: list.find((v) => !avoid.test(v.name)) || list[0], pitch: S.voice === "m" ? 0.75 : 1.1 };
 }
-function speak(text, c, onend) {
-  if (!("speechSynthesis" in window) || !text) { onend && onend(); return; }
-  speechSynthesis.cancel();
-  // Sécurité : certains téléphones ne signalent pas la fin de la voix ; on continue quand même.
-  if (onend) { let done = false; const once = onend; onend = () => { if (!done) { done = true; clearTimeout(guard); once(); } };
-    var guard = setTimeout(onend, 2000 + String(text).length * 90); }
+function robotSpeak(text, c, done) {
+  if (!("speechSynthesis" in window)) { done(); return; }
   const chunks = String(text).match(/[^.!?؟।\n]+[.!?؟।]?/g) || [text];
   const { v, pitch } = pickVoice(c);
-  chunks.forEach((ch, i) => {
+  let left = chunks.length; const guard = setTimeout(done, 2000 + String(text).length * 90);
+  chunks.forEach((ch) => {
     const u = new SpeechSynthesisUtterance(ch.trim());
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : Lg(c).rec; u.pitch = pitch; u.rate = 0.95;
-    if (i === chunks.length - 1 && onend) u.onend = onend;
+    if (v) u.voice = v; u.lang = v ? v.lang : Lg(c).rec; u.pitch = pitch; u.rate = 0.95;
+    u.onend = () => { if (--left === 0) { clearTimeout(guard); done(); } };
     speechSynthesis.speak(u);
   });
 }
-const stopSpeak = () => { try { speechSynthesis.cancel(); } catch(e){} };
+// Voix naturelle de Google (femme ou homme). Une seule voix à la fois : une nouvelle phrase coupe l'ancienne,
+// et « Arrêter » coupe tout. Si la voix Google ne répond pas, on prend la voix du téléphone.
+const player = new Audio(); player.setAttribute("playsinline", "");
+let speakId = 0, audioOk = false;
+function unlockAudio() { if (audioOk) return; audioOk = true;
+  try { player.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; const q = player.play(); q && q.catch(() => {}); } catch(e){} }
+["touchend", "click"].forEach((ev) => document.addEventListener(ev, unlockAudio, true));
+const voiceBtn = (on) => { const b = $("btnStopVoice"); if (b) b.hidden = !on; };
+async function ttsFetch(text) {
+  const r = await fetch("/api/sawt", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ action:"tts", lang:S.lang, voice:S.voice, text }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error("tts"); return j.result;
+}
+async function speak(text, c, onend) {
+  const id = ++speakId;
+  try { speechSynthesis.cancel(); } catch(e){} try { player.pause(); } catch(e){}
+  const done = () => { if (id !== speakId) return; voiceBtn(false); onend && onend(); };
+  text = String(text || "").trim();
+  if (!text) { done(); return; }
+  voiceBtn(true);
+  if (!DEMO) {
+    const m = text.match(/^.+?[.!?؟।](\s|$)/);
+    const parts = m && m[0].trim().length < text.length - 2 ? [m[0].trim(), text.slice(m[0].length).trim()] : [text];
+    const jobs = parts.map((x) => ttsFetch(x)); jobs.forEach((j) => j.catch(() => {}));   // les deux morceaux se préparent ensemble
+    try {
+      for (const job of jobs) {
+        const r = await job; if (id !== speakId) return;
+        await new Promise((ok, ko) => { player.onended = ok; player.onerror = ko; player.src = "data:" + r.mime + ";base64," + r.audio; player.play().catch(ko); });
+        if (id !== speakId) return;
+      }
+      try { player.removeAttribute("src"); player.load(); } catch(e){}
+      done(); return;
+    } catch(e) { if (id !== speakId) return; }
+  }
+  robotSpeak(text, c, done);
+}
+const stopSpeak = () => { speakId++; try { speechSynthesis.cancel(); } catch(e){} try { player.pause(); } catch(e){} voiceBtn(false); };
+$("btnStopVoice").onclick = () => { stopSpeak(); if (typeof formRun !== "undefined") formRun++; };
 
 /* ---------- Écoute : on touche une fois, on parle, on touche encore (ou on se tait) ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_API = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !!SR_API;
 let rec = null, recOwner = null;
 // Écoute robuste (iPhone et Android) :
 // - on touche une fois, on parle ; on retouche pour finir, ou on se tait ~2 s après avoir parlé ;
 // - si le téléphone coupe trop tôt (fréquent sur iPhone), on relance tout seul et on garde le début de la phrase ;
 // - on garde aussi le texte « provisoire » (l'iPhone ne marque pas toujours la fin des phrases).
 let listenCtl = null;
+let actx = null, listenHint = "";
+function toWav(chunks, inRate, outRate) {
+  let len = 0; chunks.forEach((c) => (len += c.length));
+  const all = new Float32Array(len); let o = 0; chunks.forEach((c) => { all.set(c, o); o += c.length; });
+  const ratio = inRate / outRate, n = Math.floor(all.length / ratio), pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const a = Math.floor(i * ratio), b = Math.min(all.length, Math.floor((i + 1) * ratio)); let s = 0; for (let j = a; j < b; j++) s += all[j]; pcm[i] = Math.max(-1, Math.min(1, s / Math.max(1, b - a))) * 0x7fff; }
+  const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf), w = (p, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(p + i, str.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, outRate, true); dv.setUint32(28, outRate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, pcm.length * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  const bytes = new Uint8Array(buf); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
 function listen(owner, lang, onText, onEnd) {
-  if (!SR) { onEnd && onEnd("", true); return; }
+  if (DEMO || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return listenSR(owner, lang, onText, onEnd);
+  if (listenCtl && listenCtl.owner === owner) { listenCtl.finish(); return; }   // 2e toucher = fini, on envoie
+  stopListen(); stopSpeak();
+  const hint = listenHint; listenHint = "";
+  const ctl = { owner, done:false }; listenCtl = ctl;
+  let stream = null, src = null, proc = null, stopped = false;
+  const chunks = [], t0 = Date.now(); let spoke = false, lastVoice = 0, floor = 1, peak = 0, n = 0, rate = 48000;
+  const release = () => { try { proc && proc.disconnect(); src && src.disconnect(); } catch(e){} if (stream) stream.getTracks().forEach((tr) => tr.stop()); };
+  const end = async (sendIt) => {
+    if (stopped) return; stopped = true; release();
+    if (listenCtl === ctl) listenCtl = null;
+    if (ctl.done) return;                                   // annulé
+    if (!sendIt || !spoke) { onEnd && onEnd("", false); return; }
+    onText && onText("…", true);
+    try { const r = await api({ action:"transcribe", audio: toWav(chunks, rate, 16000), hint });
+      if (!ctl.done) onEnd && onEnd(String(r.text || "").trim(), false); }
+    catch(e) { if (!ctl.done) onEnd && onEnd("", true); }
+  };
+  ctl.finish = () => end(true);
+  ctl.cancel = () => { ctl.done = true; end(false); };
+  (async () => {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== "running") await actx.resume();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:false } });
+    } catch(e) { if (listenCtl === ctl) listenCtl = null; stopped = true; onEnd && onEnd("", true); return; }
+    if (stopped) { release(); return; }
+    rate = actx.sampleRate; src = actx.createMediaStreamSource(stream); proc = actx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = (e) => {
+      if (stopped) return;
+      const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+      let s2 = 0; for (let i = 0; i < d.length; i++) s2 += d[i] * d[i]; const rms = Math.sqrt(s2 / d.length);
+      floor = rms < floor ? rms : floor + (rms - floor) * 0.005;
+      if (++n <= 2) return;
+      if (rms > peak) peak = rms; else peak *= 0.9995;
+      const thr = Math.max(0.006, Math.min(floor * 2.5, 0.03), peak * 0.18), now = Date.now();
+      if (rms > thr) { spoke = true; lastVoice = now; }
+      if (spoke && now - lastVoice > 2500 && now - t0 > 3000) end(true);     // tu t'es tu(e) 2,5 s : on envoie
+      else if (!spoke && now - t0 > 10000) end(false);                       // rien dit
+      else if (now - t0 > 90000) end(true);
+    };
+    src.connect(proc); proc.connect(actx.destination);
+    onText && onText("", true);
+  })();
+}
+function listenSR(owner, lang, onText, onEnd) {
+  const SRX = SR_API;
+  if (!SRX) { onEnd && onEnd("", true); return; }
   if (listenCtl && listenCtl.owner === owner) { listenCtl.finish(); return; }   // 2e toucher = fini
   stopListen(); stopSpeak();
   const ctl = { owner, base:"", text:"", gotSpeech:false, done:false, userStop:false, t0:Date.now(), lastRes:0, silence:null, guard:null };
@@ -436,7 +535,7 @@ function listen(owner, lang, onText, onEnd) {
   ctl.finish = () => { ctl.userStop = true; try { rec && rec.stop(); } catch(e){} ctl.guard = setTimeout(() => end(), 900); };
   const armSilence = () => { clearTimeout(ctl.silence); ctl.silence = setTimeout(() => ctl.finish(), 2000); };
   const start = () => {
-    const r = new SR(); rec = r;
+    const r = new SRX(); rec = r;
     r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
     r.onresult = (e) => {
       let t = ""; for (const x of e.results) t += x[0].transcript;
@@ -456,6 +555,7 @@ function listen(owner, lang, onText, onEnd) {
   try { start(); onText && onText("", true); } catch(e) { end(true); }
 }
 function stopListen() {
+  if (listenCtl && listenCtl.cancel) { const c = listenCtl; listenCtl = null; c.cancel(); return; }
   if (listenCtl) { listenCtl.done = true; clearTimeout(listenCtl.silence); clearTimeout(listenCtl.guard); listenCtl = null; }
   if (rec) { try { rec.abort(); } catch(e){} } rec = null; recOwner = null;
 }
@@ -499,7 +599,7 @@ async function sendHome() {
   $("talkBox").hidden = true;
   $("replyCard").hidden = false; $("replyText").textContent = t("thinking");
   try {
-    const sum = papers().filter(p => !p.done).map(p => `${p.doc_type} (${p.issuer || ""}) deadline ${p.deadline_iso || p.deadline || "none"}: ${p.what_to_do || ""}`).join(" | ");
+    const sum = papers().filter(p => !p.done).map(p => `${p.doc_type} (${p.issuer || ""}) deadline ${p.deadline_iso || p.deadline || "none"}: ${p.what_to_do || ""} ${p.details ? "Details: " + p.details : ""}`).join(" | ");
     const r = await api({ action: "chat", text, papers: sum });
     $("replyText").textContent = r.reply || "";
     logChat("voice", text.slice(0, 60), "🗣 " + text + "\n\n" + (r.reply || ""));
@@ -563,7 +663,7 @@ async function onPhoto(file) {
     S.doc = d; S.idx = 0; S.answers = []; S.final = null;
     if (!d.readable) { $("errMsg").textContent = d.retake_advice || t("errGen"); show("sErr"); speak(d.retake_advice); return; }
     const p = papers(); d.id = Date.now(); d.done = false;
-    p.unshift({ id:d.id, doc_type:d.doc_type, issuer:d.issuer, category:d.category, deadline:d.deadline, deadline_iso:d.deadline_iso, what_to_do:d.what_to_do, explanation:d.explanation, done:false });
+    p.unshift({ id:d.id, doc_type:d.doc_type, issuer:d.issuer, category:d.category, deadline:d.deadline, deadline_iso:d.deadline_iso, what_to_do:d.what_to_do, explanation:d.explanation, details:d.details || "", highlights:d.highlights || [], done:false });
     savePapers(p.slice(0, 100));
     logChat("paper", d.doc_type, [d.explanation, d.what_to_do, d.deadline].filter(Boolean).join("\n"));
     renderResult();
@@ -582,8 +682,11 @@ function renderResult() {
   $("rType").textContent = [d.doc_type, d.issuer].filter(Boolean).join(" · ");
   $("rExpl").textContent = d.explanation || "";
   setCard("cTodo", "rTodo", [d.what_to_do, d.if_nothing].filter(Boolean).join(" "));
-  setCard("cDeadline", "rDeadline", d.deadline);
-  setCard("cWarn", "rWarn", d.warning);
+  setCard("cDeadline", "rDeadline", fmtDate(d.deadline_iso) || d.deadline);
+  const hl = Array.isArray(d.highlights) ? d.highlights.filter(Boolean) : [];
+  setCard("cWarn", "rWarn", [...hl.map((x) => "• " + x), d.warning].filter(Boolean).join("\n"));
+  $("rWarn").style.whiteSpace = "pre-line";
+  $("btnMore").hidden = !d.details;
   const steps = Array.isArray(d.steps) ? d.steps.filter(Boolean) : [];
   $("cSteps").hidden = !steps.length; $("rSteps").innerHTML = "";
   steps.forEach((x) => { const li = document.createElement("li"); li.textContent = x; $("rSteps").appendChild(li); });
@@ -596,10 +699,16 @@ function renderResult() {
   $("savedNote").textContent = t("saved");
   show("sResult"); speakResult();
 }
+function fmtDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const d = new Date(iso + "T12:00:00"); if (isNaN(d)) return "";
+  try { return d.toLocaleDateString(Lg().rec, { day:"numeric", month:"long", year:"numeric" }); } catch(e) { return iso; }
+}
+$("btnMore").onclick = () => { const d = S.doc || {}; speak(d.details || t("noDetails")); };
 function speakResult() {
   const d = S.doc;
   const main = d.voice_explanation || [d.doc_type, d.explanation, d.what_to_do, d.deadline ? t("deadlineLbl") + ": " + d.deadline : "", d.if_nothing].filter(Boolean).join(". ");
-  speak([main, d.warning, (d.has_form && d.fields && d.fields.length) ? t("fillForm") + "?" : ""].filter(Boolean).join(". "));
+  speak([main, (!d.voice_explanation && d.warning) ? d.warning : "", (d.has_form && d.fields && d.fields.length) ? t("fillForm") + "?" : ""].filter(Boolean).join(" "));
 }
 
 /* ---------- Formulaire à la voix : Sawt demande, écoute, note, passe à la suite ---------- */
@@ -637,6 +746,7 @@ function ask(noSpeak) {
 }
 function formListen() {
   const run = formRun;
+  listenHint = S.doc && S.doc.fields && S.doc.fields[S.idx] ? S.doc.fields[S.idx].question : "";
   listen("form", recLang(), (txt) => {
     $("btnMic").classList.add("live"); $("aHint").textContent = t("listening"); if (txt) { $("aHeard").textContent = txt; $("aType").value = txt; }
   }, (txt, err) => {
