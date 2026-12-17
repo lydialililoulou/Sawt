@@ -671,6 +671,15 @@ async function api(payload) {
 }
 function fail(e) { S.retryPhoto = false; fail2(e); }
 function fail2(e) { const m = e && e.code === "busy" ? t("errBusy") : t("errGen"); $("errMsg").textContent = m; show("sErr"); speak(m); }
+// La photo d'un formulaire est gardée dans le téléphone (les 6 dernières) pour pouvoir le rendre rempli.
+function saveImg(id, img) {
+  try {
+    const keys = JSON.parse(localStorage.getItem("sawt_imgs") || "[]").filter((k) => k !== id); keys.unshift(id);
+    while (keys.length > 6) localStorage.removeItem("sawt_img_" + keys.pop());
+    localStorage.setItem("sawt_img_" + id, img); localStorage.setItem("sawt_imgs", JSON.stringify(keys));
+  } catch(e) {}
+}
+const loadImg = (id) => { try { return localStorage.getItem("sawt_img_" + id) || null; } catch(e) { return null; } };
 function showReading() {
   ["cTodo","cDeadline","cWarn","rForm","rChips","rWritten","btnFill","btnCal","btnWritten","rTalk"].forEach((id) => ($(id).hidden = true));
   $("rType").textContent = t("working"); $("savedNote").textContent = ""; if (S.screen !== "sResult") show("sResult"); setTalkUI("connecting");
@@ -682,6 +691,7 @@ async function onPhoto(file) {
   talkStop(true); S.doc = null; S.final = null; S.answers = []; S.idx = 0;
   showReading();
   let img; try { img = await shrink(file); } catch(e) { fail(e); return; }
+  S.docImg = img;
   if (!DEMO) paperTalk(true, img);                    // Sawt regarde la photo et commence à parler tout de suite
   try {
     let d; try { d = await api({ action:"analyze", image: img, mime:"image/jpeg" }); }
@@ -690,6 +700,7 @@ async function onPhoto(file) {
     const p = papers(); d.id = Date.now(); d.done = false; S.doc = d;
     p.unshift({ id:d.id, doc_type:d.doc_type, issuer:d.issuer, category:d.category, deadline:d.deadline, deadline_iso:d.deadline_iso, what_to_do:d.what_to_do, explanation:d.explanation, details:d.details || "", highlights:d.highlights || [], doc: Object.assign({}, d), done:false });
     savePapers(p.slice(0, 100));
+    if (d.has_form) saveImg(d.id, img);
     logChat("paper", d.doc_type, [d.explanation, d.what_to_do, d.deadline].filter(Boolean).join("\n"));
     renderResult(true);
     if (TALK.on && TALK.ready) sendDocContext();
@@ -814,7 +825,7 @@ async function finalize() {
   try {
     formRun++;
     S.answers = S.doc.fields.map((ff, i) => S.answers[i] || { id:ff.id, label:ff.label, answer:"" });
-    S.final = await api({ action:"finalize", answers:S.answers.map(({ id, label, answer }) => ({ id, label, answer })), formTitle:S.doc.form_title, docLang:S.doc.original_language });
+    S.final = await api({ action:"finalize", answers:S.answers.map(({ id, label, answer }) => ({ id, label, answer })), formTitle:[S.doc.form_title, S.doc.form_instructions].filter(Boolean).join(" — "), docLang:S.doc.original_language });
     fillTable("fTitle", "fTable"); show("sReview"); speak(S.final.readback);
   } catch (e) { fail(e); }
 }
@@ -859,6 +870,11 @@ function talkAudioMsg(p) {
   TALK.sources.push(s); s.onended = () => { TALK.sources = TALK.sources.filter((x) => x !== s); };
   TALK.lastAct = Date.now();
 }
+function talkChime() {                                  // petit son : « je suis prête »
+  try { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.22);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.25); } catch(e){}
+}
 function talkHush() { TALK.sources.forEach((s) => { try { s.stop(); } catch(e){} }); TALK.sources = []; TALK.playAt = 0; }
 function talkSend(o) { if (TALK.ws && TALK.ws.readyState === 1) TALK.ws.send(JSON.stringify(o)); }
 function talkTurnStart() {
@@ -886,13 +902,16 @@ async function talkMsg(ev) {
 function talkMic() {
   const rate = actx.sampleRate, ratio = rate / 16000;
   TALK.src = actx.createMediaStreamSource(TALK.stream); TALK.proc = actx.createScriptProcessor(4096, 1, 1);
+  TALK.queue = [];
   TALK.proc.onaudioprocess = (e) => {
-    if (!TALK.ready) return;
     const d = e.inputBuffer.getChannelData(0), n = Math.floor(d.length / ratio), pcm = new Int16Array(n);
     let s2 = 0;
     for (let i = 0; i < n; i++) { const a = Math.floor(i * ratio), b = Math.floor((i + 1) * ratio); let s = 0; for (let j = a; j < b; j++) s += d[j]; const v = s / (b - a); s2 += v * v; pcm[i] = Math.max(-1, Math.min(1, v)) * 0x7fff; }
     if (Math.sqrt(s2 / n) > 0.02) TALK.lastAct = Date.now();
-    talkSend({ realtimeInput: { audio: { data: talkB64(new Uint8Array(pcm.buffer)), mimeType: "audio/pcm;rate=16000" } } });
+    const chunk = talkB64(new Uint8Array(pcm.buffer));
+    if (!TALK.ready || !TALK.ws || TALK.ws.readyState !== 1) { TALK.queue.push(chunk); if (TALK.queue.length > 160) TALK.queue.shift(); return; }   // pas encore connecté : on garde
+    while (TALK.queue.length) talkSend({ realtimeInput: { audio: { data: TALK.queue.shift(), mimeType: "audio/pcm;rate=16000" } } });
+    talkSend({ realtimeInput: { audio: { data: chunk, mimeType: "audio/pcm;rate=16000" } } });
   };
   TALK.src.connect(TALK.proc); TALK.proc.connect(actx.destination);
   clearInterval(TALK.idle);
@@ -939,6 +958,7 @@ async function talkStart(cfg) {
     TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
   } catch(e) { talkStop(true); cfg.onState && cfg.onState("off"); cfg.fallback && cfg.fallback("mic"); return false; }
   TALK.newTurn = true; TALK.userTxt = ""; TALK.botTxt = ""; TALK.lastAct = Date.now();
+  talkMic();                                             // on écoute déjà : rien n'est perdu pendant la connexion
   let connected = false; TALK.why = "";
   if (!DEMO) try {
     const r = await getTalkToken();
@@ -951,7 +971,7 @@ async function talkStart(cfg) {
   } catch(e) { TALK.why = String(e.code || e.message || e); }
   if (!TALK.on || TALK.cfg !== cfg) return false;
   if (!connected) { talkStop(true); cfg.onState && cfg.onState("off"); console.warn("Sawt direct:", TALK.why); cfg.fallback && cfg.fallback("live"); return false; }
-  talkMic(); cfg.onState && cfg.onState("on");
+  cfg.onState && cfg.onState("on"); talkChime();
   TALK.startedAt = Date.now();
   if (cfg.kick) talkSend({ clientContent: { turns: [{ role:"user", parts: cfg.image ? [{ inlineData:{ mimeType:"image/jpeg", data: cfg.image } }, { text: cfg.kick }] : [{ text: cfg.kick }] }], turnComplete: true } });
   cfg.onReady && cfg.onReady();
@@ -1045,7 +1065,7 @@ async function liveFinalize() {
   const d = S.doc || {};
   try {
     S.answers = (d.fields || []).map((ff, i) => S.answers[i] || { id:ff.id, label:ff.label, answer:"" });
-    S.final = await api({ action:"finalize", answers:S.answers.map(({ id, label, answer }) => ({ id, label, answer })), formTitle:d.form_title, docLang:d.original_language });
+    S.final = await api({ action:"finalize", answers:S.answers.map(({ id, label, answer }) => ({ id, label, answer })), formTitle:[d.form_title, d.form_instructions].filter(Boolean).join(" — "), docLang:d.original_language });
     renderFormLive();
     rChips([rChip("✓ " + t("confirmAll"), confirmForm)]);
     talkSend({ clientContent: { turns: [{ role:"user", parts:[{ text: "(Cleaned form values to read back, simply, then ask if all is correct: " + JSON.stringify((S.final.values || []).map((v) => ({ id:v.id, label:v.label, value:v.value, unsure:!!v.unsure }))) + ")" }] }], turnComplete: true } });
@@ -1327,7 +1347,7 @@ function renderPapers() {
       it.querySelector("span").textContent = x.what_to_do || "";
       it.querySelector(".w").textContent = x.done ? "✓" : when(daysTo(x.deadline_iso)) || x.deadline || "";
       it.onclick = () => {
-        if (x.doc) { S.doc = Object.assign({}, x.doc, { id:x.id }); S.answers = []; S.final = null; renderResult(true); paperTalk(false); }
+        if (x.doc) { S.doc = Object.assign({}, x.doc, { id:x.id }); S.docImg = loadImg(x.id); S.answers = []; S.final = null; renderResult(true); paperTalk(false); }
         else speak([x.doc_type, x.explanation, x.what_to_do, x.deadline ? t("deadlineLbl") + ": " + x.deadline : ""].filter(Boolean).join(". "));
       };
       if (!x.done) {
@@ -1421,9 +1441,41 @@ function addToCalendar() {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 function loadScript(src) { return new Promise((ok, ko) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+const normTxt = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+async function filledFormCanvas() {
+  const fields = (S.doc && S.doc.fields) || [], vals = (S.final && S.final.values) || [];
+  if (!S.docImg || !fields.some((f) => Array.isArray(f.box) && f.box.length === 4)) return null;
+  const img = new Image(); img.src = "data:image/jpeg;base64," + S.docImg; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0); g.fillStyle = "#14237a"; g.strokeStyle = "#14237a";
+  const rect = (b) => { const [y0, x0, y1, x1] = b.map((n) => Math.max(0, Math.min(1000, Number(n))) / 1000); return { x: x0 * W, y: y0 * H, w: Math.max(4, (x1 - x0) * W), h: Math.max(4, (y1 - y0) * H) }; };
+  fields.forEach((f) => {
+    const v = (vals.find((x) => x.id === f.id) || {}).value; if (!v || v === "—") return;
+    if (Array.isArray(f.option_boxes) && f.option_boxes.length) {           // case à cocher
+      const ob = f.option_boxes.find((o) => normTxt(o.option) === normTxt(v)) || f.option_boxes.find((o) => normTxt(v).includes(normTxt(o.option)) || normTxt(o.option).includes(normTxt(v)));
+      if (ob && Array.isArray(ob.box)) { const r = rect(ob.box); g.lineWidth = Math.max(2, r.h * 0.14); g.beginPath();
+        g.moveTo(r.x + r.w * 0.15, r.y + r.h * 0.55); g.lineTo(r.x + r.w * 0.42, r.y + r.h * 0.85); g.lineTo(r.x + r.w * 0.9, r.y + r.h * 0.12); g.stroke(); return; }
+    }
+    if (!Array.isArray(f.box) || f.box.length !== 4) return;
+    const r = rect(f.box), pad = Math.min(r.w * 0.04, 14), rtl = /[\u0590-\u08FF]/.test(v);
+    let size = Math.min(r.h * 0.5, H * 0.022); g.font = size + "px Arial, sans-serif";
+    while (g.measureText(v).width > r.w - 2 * pad && size > 8) { size -= 1; g.font = size + "px Arial, sans-serif"; }
+    g.direction = rtl ? "rtl" : "ltr"; g.textAlign = rtl ? "right" : "left"; g.textBaseline = "middle";
+    g.fillText(v, rtl ? r.x + r.w - pad : r.x + pad, r.y + r.h / 2);
+  });
+  return c;
+}
 async function buildPdf() {
-  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const fname = ((S.doc.form_title || S.doc.doc_type || "sawt").replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "sawt") + ".pdf";
+  const filled = await filledFormCanvas().catch(() => null);
+  if (filled) {                                            // ton formulaire, rempli
+    const pdf = new window.jspdf.jsPDF({ unit:"pt", format:"a4" }), PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight();
+    const k = Math.min(PW / filled.width, PH / filled.height), w = filled.width * k, h = filled.height * k;
+    pdf.addImage(filled.toDataURL("image/jpeg", 0.92), "JPEG", (PW - w) / 2, (PH - h) / 2, w, h);
+    return { blob: pdf.output("blob"), name: fname };
+  }
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;padding:48px;background:#fff;color:#111;font:16px/1.5 Inter,Arial,sans-serif";
   const h = document.createElement("h2"); h.textContent = S.doc.form_title || S.doc.doc_type || "Sawt"; h.style.cssText = "margin:0 0 18px;font-size:22px";
@@ -1443,10 +1495,12 @@ async function buildPdf() {
 }
 // Deux boutons : « Télécharger le PDF » et « Envoyer / partager » (email, WhatsApp, Fichiers…).
 async function showPdfButtons(box) {
-  box.hidden = false; box.innerHTML = ""; const wait = document.createElement("div"); wait.className = "soft center"; wait.textContent = t("pdfWait"); box.appendChild(wait);
+  box.hidden = false; box.style.flexWrap = "wrap"; box.innerHTML = ""; const wait = document.createElement("div"); wait.className = "soft center"; wait.textContent = t("pdfWait"); box.appendChild(wait);
   try {
     const { blob, name } = await buildPdf(), url = URL.createObjectURL(blob), file = new File([blob], name, { type:"application/pdf" });
     box.innerHTML = "";
+    const prev = await filledFormCanvas().catch(() => null);
+    if (prev) { const im = document.createElement("img"); im.src = prev.toDataURL("image/jpeg", 0.8); im.style.cssText = "width:100%;border-radius:12px;margin-bottom:10px;background:#fff"; box.appendChild(im); }
     const dl = document.createElement("a"); dl.className = "btn gold"; dl.href = url; dl.download = name; dl.target = "_blank"; dl.style.textDecoration = "none"; dl.textContent = "⬇ " + t("pdfDownload");
     box.appendChild(dl);
     if (navigator.canShare && navigator.canShare({ files:[file] })) {
