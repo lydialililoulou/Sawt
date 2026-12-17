@@ -69,13 +69,15 @@ Return ONLY JSON:
  "original_language": "language of the document",
  "has_form": true|false,
  "form_title": "title of the form in the document's language, or empty",
- "fields": [{"id":"f1","label":"field label as printed","question":"one short question to ask by voice, in user language","kind":"text|name|date|number|phone|choice|id_number","profile_key":"full_name|phone|email|nationality|address|employer|date_of_birth|emirates_id|passport_number|none","options":["only for choice, in user language"]}]
+ "form_instructions": "filling instructions printed on the form (e.g. Please write in CAPITAL letters), or empty",
+ "fields": [{"id":"f1","label":"field label as printed","question":"one short question to ask by voice, in user language","kind":"text|name|date|number|phone|choice|id_number","profile_key":"full_name|phone|email|nationality|address|employer|date_of_birth|emirates_id|passport_number|none","options":["only for choice, in user language"],"box":[ymin,xmin,ymax,xmax],"option_boxes":[{"option":"the option in user language, same as in options","box":[ymin,xmin,ymax,xmax]}]}]
 }
-Only include fields the USER must fill (max 10). Skip office-use and signature fields.`;
+Only include fields the USER must fill (max 12). Skip office-use and signature fields.
+"box" = where the ANSWER must be written on the photo: the empty cell, line or space next to the field label (not the label itself), as [ymin, xmin, ymax, xmax] normalized 0-1000 on the photo. For a choice with tick boxes, give "option_boxes": the small square to tick for each option. Be precise: the app writes the answers on the photo there.`;
 
 const FINALIZE_PROMPT = (lang, docLang) => `You are Sawt. The user answered questions by voice to fill a form.
 Speech recognition may contain mistakes. Clean each answer: numbers as digits, dates as DD/MM/YYYY, phones as digits;
-write each value as it should appear ON THE FORM, in the form's language (${docLang || "same as the form"}); names keep their usual spelling;
+write each value as it should appear ON THE FORM, in the form's language (${docLang || "same as the form"}), e.g. nationality "Algerian" (not "Algérienne") on an English form; names keep their usual spelling; follow the form's instructions (e.g. "write in CAPITAL letters" → capitals, except emails);
 if an answer is unclear or empty, keep it and set "unsure": true.
 Then write a read-back Sawt will say aloud, in ${L(lang)}: each field and its value simply (dates said naturally), then ask if everything is correct.
 Return ONLY JSON: {"values":[{"id":"f1","label":"...","value":"...","unsure":false}],"readback":"..."}`;
